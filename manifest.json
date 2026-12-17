@@ -1,7 +1,7 @@
 {
- "name": "Forja",
- "short_name": "Forja",
- "description": "Entrenos de CrossFit, técnica y marcas",
+ "name": "Motus",
+ "short_name": "Motus",
+ "description": "CrossFit y ciclismo: entrenos, técnica, movilidad y nutrición",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -10,13 +10,13 @@
  "theme_color": "#16110f",
  "icons": [
   {
-   "src": "icon-512.png",
+   "src": "icon-512.png?v=2",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icon-512.png",
+   "src": "icon-512.png?v=2",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

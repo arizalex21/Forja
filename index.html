@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Forja</title>
-<meta name="description" content="Entrenos de CrossFit al momento, técnica de cada movimiento y registro de tus marcas.">
+<title>Motus</title>
+<meta name="description" content="CrossFit y ciclismo: entrenos, técnica, movilidad, nutrición y tus marcas.">
 <meta name="theme-color" content="#16110f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Forja">
+<meta name="apple-mobile-web-app-title" content="Motus">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-512.png?v=1">
-<link rel="icon" type="image/png" href="icon-512.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-512.png?v=2">
+<link rel="icon" type="image/png" href="icon-512.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -280,8 +280,8 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 <div class="rest" id="rest" role="timer"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const VERSION='2026.12.17-11';
-const APP_URL='https://arizalex21.github.io/forja/';
+const VERSION='2026.12.17-12';
+const APP_URL='https://arizalex21.github.io/Forja/';
 /* c: h=halterofilia, g=gimnásticos, p=pesas (kettlebell, mancuernas, balón), m=cardio
    eq: barra, kb, db, dom (barra de dominadas o anillas), comba, remo, bici, cajon, balon (sin material = [])
    l: nivel mínimo (1 principiante, 2 intermedio, 3 RX)
@@ -1981,33 +1981,33 @@ function closeSheet(){$('#sheetbg').classList.remove('on');document.body.style.o
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function standaloneTip(){return standalone()?'':`<div class="install"><b>Instálala:</b> ${isIOS()?'toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.':'abre el menú del navegador y elige <b>Instalar app</b>.'} Después ábrela desde el icono: tus marcas se guardan en la app instalada.</div>`}
-const SCENE=`<svg class="scene" viewBox="0 0 800 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="glow" cx=".5" cy="1" r=".8"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".75"/><stop offset=".45" stop-color="#9a2a0a" stop-opacity=".45"/><stop offset="1" stop-color="#16110f" stop-opacity="0"/></radialGradient></defs><rect width="800" height="340" fill="#16110f"/><rect width="800" height="340" fill="url(#glow)"/><g fill="#ffb703"><circle cx="160" cy="250" r="2.2" opacity=".9"/><circle cx="210" cy="190" r="1.6" opacity=".7"/><circle cx="260" cy="120" r="1.2" opacity=".5"/><circle cx="560" cy="230" r="2" opacity=".9"/><circle cx="610" cy="160" r="1.5" opacity=".7"/><circle cx="660" cy="90" r="1.1" opacity=".5"/><circle cx="420" cy="70" r="1.3" opacity=".5"/><circle cx="350" cy="270" r="1.8" opacity=".8"/><circle cx="470" cy="280" r="1.6" opacity=".8"/><circle cx="90" cy="120" r="1.2" opacity=".45"/><circle cx="720" cy="200" r="1.4" opacity=".6"/></g><g opacity=".22" fill="#fff"><rect x="120" y="300" width="560" height="10" rx="5"/><rect x="150" y="270" width="26" height="70" rx="6"/><rect x="182" y="282" width="16" height="46" rx="5"/><rect x="624" y="270" width="26" height="70" rx="6"/><rect x="602" y="282" width="16" height="46" rx="5"/></g></svg>`;
+const SCENE=`<svg class="scene" viewBox="0 0 800 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="glow" cx=".5" cy="1" r=".8"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".75"/><stop offset=".45" stop-color="#9a2a0a" stop-opacity=".45"/><stop offset="1" stop-color="#16110f" stop-opacity="0"/></radialGradient></defs><rect width="800" height="340" fill="#16110f"/><rect width="800" height="340" fill="url(#glow)"/><radialGradient id="glow2" cx="1" cy=".9" r=".7"><stop offset="0" stop-color="#1d4ed8" stop-opacity=".7"/><stop offset="1" stop-color="#16110f" stop-opacity="0"/></radialGradient><rect width="800" height="340" fill="url(#glow2)"/><g fill="#ffb703"><circle cx="160" cy="250" r="2.2" opacity=".9"/><circle cx="210" cy="190" r="1.6" opacity=".7"/><circle cx="260" cy="120" r="1.2" opacity=".5"/><circle cx="560" cy="230" r="2" opacity=".9"/><circle cx="610" cy="160" r="1.5" opacity=".7"/><circle cx="660" cy="90" r="1.1" opacity=".5"/><circle cx="420" cy="70" r="1.3" opacity=".5"/><circle cx="350" cy="270" r="1.8" opacity=".8"/><circle cx="470" cy="280" r="1.6" opacity=".8"/><circle cx="90" cy="120" r="1.2" opacity=".45"/><circle cx="720" cy="200" r="1.4" opacity=".6"/></g><path d="M0 300 L150 230 L250 270 L380 170 L470 240 L560 200 L680 260 L800 220 L800 340 L0 340 Z" fill="#fff" opacity=".08"/><path d="M60 318 Q400 280 740 318" stroke="#fff" stroke-width="3" fill="none" opacity=".25" stroke-dasharray="14 10"/></svg>`;
 let taps=0,tapT=0;
 function header(){
   const share=`<button class="rbtn" data-shareapp aria-label="Compartir la app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button><button class="rbtn" data-intro aria-label="Cómo funciona">?</button>`;
   if(tab==='wod'&&sec!=='home'){$('#top').innerHTML=`<div class="bar"><button class="back" data-back aria-label="Volver">‹</button><h2>${sec==='gym'&&gsk?esc(SK.find(x=>x.id===gsk).n.toUpperCase()):SECN[sec]}</h2><div style="display:flex;gap:8px">${share}</div></div>`;return}
-  if(tab==='wod')$('#top').innerHTML=`<div class="hero">${SCENE}<div class="htx"><h1 id="title">FORJA</h1><p>CrossFit y ciclismo: entrenos, técnica, nutrición y tus marcas.</p></div></div><div class="topbtns">${share}</div>`;
+  if(tab==='wod')$('#top').innerHTML=`<div class="hero">${SCENE}<div class="htx"><h1 id="title">MOTUS</h1><p>CrossFit y ciclismo: entrenos, técnica, nutrición y tus marcas.</p></div></div><div class="topbtns">${share}</div>`;
   else $('#top').innerHTML=`<div class="bar"><h2>${tab==='moves'?'MOVIMIENTOS':'MARCAS'}</h2><div style="display:flex;gap:8px">${share}</div></div>`;
 }
 function render(){
   header();
   $$('.nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('#app').innerHTML=tab==='wod'?(sec==='home'?rootView():sec==='cf'?homeView():sec==='bike'?bikeHome():sec==='bplan'?bikeView():sec==='bdat'?profileForm(!DB.nut.p,1):sec==='wod'?wodView():sec==='mob'?mobView():sec==='nut'?nutView():gymView()):tab==='moves'?movesView():marksView();
-  $('#foot').innerHTML=`Forja · v${VERSION}<br>Pesos y escalados orientativos. Entrena con cabeza.`;
+  $('#foot').innerHTML=`Motus · v${VERSION}<br>Pesos y escalados orientativos. Entrena con cabeza.`;
 }
 function curDay(){const W=DB.week;if(!W)return null;const t=today(),sel=wsel||(W.days.find(x=>x.d===t)?t:W.days[0].d);return W.days.find(x=>x.d===sel)}
 function setTab(t){if(t==='wod'&&tab==='wod'){sec=PARENT[sec]&&PARENT[sec]!=='home'?PARENT[sec]:'home';gsk=null}tab=t;render();scrollTo(0,0)}
 function go(s){sec=s;render();scrollTo(0,0)}
 
 /* bienvenida */
-const INTRO=[{i:'🔥',h:'Tu WOD en un toque',p:'Elige tiempo, formato, nivel y el material que tienes. Forja te prepara el entreno con calentamiento y pesos.'},{i:'🧘',h:'Movilidad y gimnásticos',p:'Sesiones guiadas de movilidad por zonas y progresiones paso a paso para conseguir dominadas, pino, dobles saltos, muscle-up o pistols.'},{i:'⏱',h:'Temporizador con pitidos',p:'AMRAP, For time, EMOM y Tabata con cuenta atrás, aviso de cada minuto y contador de rondas.'},{i:'📚',h:'Técnica de cada movimiento',p:'Claves, errores comunes y cómo escalar cada ejercicio, con vídeos para verlo.'},{i:'🏆',h:'Bate tus marcas',p:'Guarda tus RM con tabla de porcentajes, los benchmarks como Fran o Murph y el historial de tus WOD.'}];
+const INTRO=[{i:'⚡',h:'Bienvenido a Motus',p:'CrossFit y ciclismo en una sola app: entrenos, técnica, movilidad, nutrición y tus marcas.'},{i:'🚴',h:'Sal en bici bien preparado',p:'Dime los km, la ruta y el tiempo, y te digo qué comer, cuánto beber, cuándo y qué llevar.'},{i:'🔥',h:'Tu WOD en un toque',p:'Elige tiempo, formato, nivel y el material que tienes. Motus te prepara el entreno con calentamiento y pesos.'},{i:'🧘',h:'Movilidad y gimnásticos',p:'Sesiones guiadas de movilidad por zonas y progresiones paso a paso para conseguir dominadas, pino, dobles saltos, muscle-up o pistols.'},{i:'⏱',h:'Temporizador con pitidos',p:'AMRAP, For time, EMOM y Tabata con cuenta atrás, aviso de cada minuto y contador de rondas.'},{i:'📚',h:'Técnica de cada movimiento',p:'Claves, errores comunes y cómo escalar cada ejercicio, con vídeos para verlo.'},{i:'🏆',h:'Bate tus marcas',p:'Guarda tus RM con tabla de porcentajes, los benchmarks como Fran o Murph y el historial de tus WOD.'}];
 let islide=0;
 function showIntro(){islide=0;$('#intro').classList.add('on');paintIntro()}
 function paintIntro(){const s=INTRO[islide],last=islide===INTRO.length-1;$('#intro').innerHTML=`<div class="itop"><button class="iskip" data-iend>Saltar</button></div><div class="islide"><div class="iicon">${s.i}</div><h2>${s.h}</h2><p>${s.p}</p></div><div class="ibot"><div class="idots">${INTRO.map((_,i)=>`<i class="${i===islide?'on':''}"></i>`).join('')}</div><button class="btn" data-inext>${last?'Empezar':'Siguiente'}</button></div>`}
 function endIntro(){$('#intro').classList.remove('on');try{localStorage.setItem('forja_intro','1')}catch(e){}}
 
 async function shareText(text,url){
-  try{if(navigator.share){await navigator.share(url?{title:'Forja',text,url}:{title:'Forja',text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{if(navigator.share){await navigator.share(url?{title:'Motus',text,url}:{title:'Motus',text});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url?text+' '+url:text);toast('Copiado')}catch(e){toast('No se pudo compartir')}
 }
 function appUrl(){return /github\.io$/.test(location.hostname)?location.origin+location.pathname:APP_URL}
@@ -2024,8 +2024,8 @@ document.addEventListener('click',async ev=>{
   if(d.bkm){$('#bkm').value=d.bkm;return}
   if(d.buse!==undefined){const L=(DB.nut.diary[today()]||[]).slice().sort((a,b)=>b.t.localeCompare(a.t))[0];if(L){const B=DB.bike;B.txt=L.x;B.lt=L.t;if(B.last==='none')B.last='normal';save();render()}return}
   if(d.bgo!==undefined){const B=DB.bike,km=parseInt($('#bkm').value,10);if(!(km>=5&&km<=400)){toast('Pon entre 5 y 400 km');return}B.km=km;B.time=$('#btime').value||B.time;const bl=$('#blast');if(bl)B.lt=bl.value||B.lt;const bx=$('#btxt');if(bx)B.txt=bx.value.trim();B.show=1;save();$('#bout').innerHTML=btab==='nut'?bikePlan(DB.nut.p||{alg:[],diet:'omni'},B):bikeKit(DB.nut.p||{alg:[],diet:'omni'},B);setTimeout(()=>{const el=$('#bout');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
-  if(d.bshare!==undefined){shareText('🚴 Mi plan para '+DB.bike.km+' km (Forja)\n\n'+[...$$('.tli')].map(el=>el.innerText.replace(/\n+/g,'\n')).join('\n\n'));return}
-  if(d.bkshare!==undefined){const B=DB.bike;shareText('🎒 Qué llevar · '+B.km+' km (Forja)\n'+kitList(DB.nut.p||{alg:[]},B).map(x=>'☐ '+x[1]).join('\n'));return}
+  if(d.bshare!==undefined){shareText('🚴 Mi plan para '+DB.bike.km+' km (Motus)\n\n'+[...$$('.tli')].map(el=>el.innerText.replace(/\n+/g,'\n')).join('\n\n'));return}
+  if(d.bkshare!==undefined){const B=DB.bike;shareText('🎒 Qué llevar · '+B.km+' km (Motus)\n'+kitList(DB.nut.p||{alg:[]},B).map(x=>'☐ '+x[1]).join('\n'));return}
   if(d.bkreset!==undefined){const B=DB.bike;B.kit[`${B.km}|${B.type}|${B.temp}`]={};save();$('#bout').innerHTML=bikeKit(DB.nut.p||{alg:[]},B);return}
   if(d.back!==undefined){if(sec==='gym'&&gsk){gsk=null;render();scrollTo(0,0)}else go(PARENT[sec]||'home');return}
   if(d.mp){const P=DB.mprefs;P[d.mp]=d.mp==='dur'?+d.v:d.v;save();if(d.mp==='foc'){render();return}$$(`[data-mp="${d.mp}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.v));return}
@@ -2045,7 +2045,7 @@ document.addEventListener('click',async ev=>{
   if(d.qp){const q=DB.nut.q;q[d.qp]=d.qp==='dur'?+d.v:d.v;if(d.qp==='type'){q.dur={wod:60,str:75,gym:60,endu:90,comp:120,soft:45}[d.v];$$('[data-qp="dur"]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===q.dur))}if(d.qp==='last'){const el=$('#qlt');if(el)el.hidden=d.v==='none'}save();$$(`[data-qp="${d.qp}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.v));return}
   if(d.qg){const q=DB.nut.q,i=q.goals.indexOf(d.qg);i>=0?q.goals.splice(i,1):q.goals.push(d.qg);save();b.setAttribute('aria-pressed',i<0);return}
   if(d.qgo!==undefined){const q=DB.nut.q;q.time=$('#qt').value||q.time;const ql=$('#qlast');if(ql)q.lt=ql.value||q.lt;const qx=$('#qtxt');q.txt=qx?qx.value.trim():'';if(q.txt&&q.last==='none'){toast('Pon a qué hora lo has comido');q.last='normal';$$('[data-qp="last"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='normal'));const el=$('#qlt');if(el)el.hidden=false;save();return}if(!q.goals.length){toast('Elige qué buscas');return}q.show=1;save();$('#qout').innerHTML=quickPlan();setTimeout(()=>{const el=$('#qout');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
-  if(d.qshare!==undefined){const txt=[...$$('.tli')].map(el=>el.innerText.replace(/\n+/g,'\n')).join('\n\n');shareText('⚡ Mi plan para entrenar a las '+DB.nut.q.time+' (Forja)\n\n'+txt);return}
+  if(d.qshare!==undefined){const txt=[...$$('.tli')].map(el=>el.innerText.replace(/\n+/g,'\n')).join('\n\n');shareText('⚡ Mi plan para entrenar a las '+DB.nut.q.time+' (Motus)\n\n'+txt);return}
   if(d.mqp){const mq=DB.nut.mq;mq[d.mqp]=d.mqp==='tm'?+d.v:d.v;save();$$(`[data-mqp="${d.mqp}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.v));return}
   if(d.mmeal!==undefined){const mq=DB.nut.mq;DB.nut.mres=mq.where==='out'?{out:1}:{guide:1};save();$('#mout').innerHTML=mealResult();setTimeout(()=>{const el=$('#mout');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
   if(d.mex!==undefined||d.mother!==undefined){const mq=DB.nut.mq;if(mq.where==='out'){DB.nut.mres={out:1}}else{const prev=DB.nut.mres&&DB.nut.mres.id,seen=(d.mother!==undefined&&DB.nut.mres&&DB.nut.mres.seen)||[];const P=mealPool(mq);const c=P.filter(x=>x.id!==prev&&!seen.includes(x.id));const pick=(d.mother!==undefined||prev?pickOne((c.length?c:P).slice(0,4)):(P[0]))||null;DB.nut.mres={guide:1,id:pick&&pick.id,seen:[...seen,prev].filter(Boolean).slice(-6)}}save();$('#mout').innerHTML=mealResult();setTimeout(()=>{const el=$('#mdish')||$('#mout');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
@@ -2071,7 +2071,7 @@ document.addEventListener('click',async ev=>{
   if(d.nday!==undefined){nmday=+d.nday;render();return}
   if(d.nswap){const [di,mi]=d.nswap.split('|').map(Number),m=DB.nut.menu.days[di].meals[mi],used=new Set(DB.nut.menu.days.flatMap(x=>x.meals.map(y=>y.id))),ds=new Set(DB.nut.menu.days[di].meals.map(y=>y.id));m.id=pickDish(m,DB.nut.p,used,ds)||m.id;save();render();return}
   if(d.nshop!==undefined){const L=shopList();openSheet(`<div class="grab"></div><h3>Lista de la compra</h3><p class="mut" style="margin:0">Para los 7 días del menú. Ajusta según lo que ya tengas en casa.</p><ul class="shop">${L.map(x=>`<li><label><input type="checkbox"> ${esc(x)}</label></li>`).join('')}</ul><button class="btn" data-nshare style="width:100%;min-height:48px;background:#4d7c0f">↗ Compartir lista</button><button class="ghost" data-close style="width:100%;margin-top:8px">Cerrar</button>`);return}
-  if(d.nshare!==undefined){shareText('🛒 Lista de la compra (Forja)\n'+shopList().map(x=>'• '+x).join('\n'));return}
+  if(d.nshare!==undefined){shareText('🛒 Lista de la compra (Motus)\n'+shopList().map(x=>'• '+x).join('\n'));return}
   if(d.ndelw){if(d.sure!=='1'){d.sure='1';b.textContent='¿?';return}DB.nut.w=DB.nut.w.filter(x=>String(x.at)!==d.ndelw);save();render();return}
   if(d.wd){DB.prefs.wd=+d.wd;save();$$('[data-wd]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
   if(d.mkweek!==undefined){buildWeek();toast('📅 Semana creada');scrollTo(0,0);return}
@@ -2101,8 +2101,8 @@ document.addEventListener('click',async ev=>{
   if(d.mv){moveSheet(d.mv);return}
   if(d.timer!==undefined){openTimer();return}
   if(d.score!==undefined){scoreSheet();return}
-  if(d.sharewod!==undefined){shareText(wodText(DB.cur)+'\n\nHecho con Forja',appUrl());return}
-  if(d.shareapp!==undefined){shareText('🔥 Mira Forja: entrenos de CrossFit al momento, técnica de cada movimiento y registro de marcas. Gratis y sin registrarte',appUrl());return}
+  if(d.sharewod!==undefined){shareText(wodText(DB.cur)+'\n\nHecho con Motus',appUrl());return}
+  if(d.shareapp!==undefined){shareText('⚡ Mira Motus: entrenos de CrossFit, salidas en bici, movilidad y nutrición, todo en una app. Gratis y sin registrarte',appUrl());return}
   if(d.intro!==undefined){showIntro();return}
   if(d.inext!==undefined){islide<INTRO.length-1?(islide++,paintIntro()):endIntro();return}
   if(d.iend!==undefined){endIntro();return}
@@ -2130,7 +2130,7 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('pointerdown',ev=>{
   if(ev.target.id!=='title')return;
   const n=Date.now();taps=n-tapT<700?taps+1:1;tapT=n;
-  if(taps>=7){taps=0;toast(`Forja v${VERSION}`)}
+  if(taps>=7){taps=0;toast(`Motus v${VERSION}`)}
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='mq'){mq=ev.target.value;$('#mlist').innerHTML=movesList()}});
 document.addEventListener('change',async ev=>{
@@ -2139,12 +2139,12 @@ document.addEventListener('change',async ev=>{
   const f=ev.target.files[0];if(!f)return;
   try{
     const j=JSON.parse(await f.text());
-    if(!j||j.app!=='forja'||typeof j.data!=='object')throw 0;
+    if(!j||!['forja','motus'].includes(j.app)||typeof j.data!=='object')throw 0;
     const x=j.data;
     DB.rm=x.rm&&typeof x.rm==='object'?x.rm:{};DB.bench=x.bench&&typeof x.bench==='object'?x.bench:{};DB.log=Array.isArray(x.log)?x.log:[];DB.custom=Array.isArray(x.custom)?x.custom:[];
     if(x.prefs)DB.prefs=Object.assign(DB.prefs,x.prefs);
     save();render();toast('Copia recuperada');
-  }catch(e){toast('Ese archivo no es una copia de Forja')}
+  }catch(e){toast('Ese archivo no es una copia de Motus')}
 });
 document.addEventListener('submit',ev=>{
   ev.preventDefault();const f=ev.target;
@@ -2196,9 +2196,9 @@ document.addEventListener('submit',ev=>{
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(sheetOpen)closeSheet()}});
 
 async function exportData(){
-  const txt=JSON.stringify({app:'forja',v:VERSION,at:new Date().toISOString(),data:{rm:DB.rm,bench:DB.bench,log:DB.log,custom:DB.custom,prefs:DB.prefs}});
-  const name=`forja-copia-${today()}.json`;
-  try{const file=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Copia de Forja'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const txt=JSON.stringify({app:'motus',v:VERSION,at:new Date().toISOString(),data:{rm:DB.rm,bench:DB.bench,log:DB.log,custom:DB.custom,prefs:DB.prefs}});
+  const name=`motus-copia-${today()}.json`;
+  try{const file=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Copia de Motus'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Copia descargada');
 }
 
