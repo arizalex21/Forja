@@ -153,6 +153,7 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 .sets{display:flex;gap:8px;flex-wrap:wrap}
 .set{width:46px;height:46px;min-height:46px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-weight:700}
 .set[aria-pressed=true]{background:#6d28d9;border-color:#6d28d9;color:#fff}
+.upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:65;background:var(--acc);color:#fff;font-weight:700;border-radius:99px;padding:0 18px;box-shadow:0 6px 20px #0005}
 .rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:30;display:none;align-items:center;gap:10px;background:#6d28d9;color:#fff;border-radius:99px;padding:6px 8px 6px 18px;box-shadow:0 8px 24px #0005;width:min(92vw,420px)}
 .rest.on{display:flex}
 .rest span{font-weight:700;font-size:14px}
@@ -233,6 +234,14 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 .lnk{min-height:0;padding:0;color:var(--acc);text-decoration:underline;font-weight:700}
 .bv{background:linear-gradient(135deg,#1f2937,#475569 60%,#94a3b8)}
 .by{background:linear-gradient(135deg,#713f12,#ca8a04 60%,#fde047)}
+
+.bf{background:linear-gradient(135deg,#450a0a,#b91c1c 60%,#f87171)}
+.spark{width:62px;height:20px;flex:none}
+details.ses summary{list-style:none}.ses.dn{opacity:.7}
+.wxh{display:flex;gap:6px;overflow-x:auto;margin:10px 0;scrollbar-width:none}.wxh::-webkit-scrollbar{display:none}
+.wxh div{flex:none;display:grid;justify-items:center;gap:1px;background:var(--bg);border-radius:12px;padding:6px 8px;font-size:12px;min-width:56px}.wxh b{font-size:20px;font-weight:400}
+.warr{display:inline-block;font-style:normal;font-weight:700}
+.sres{display:grid;gap:6px;margin-top:6px}.sres button{display:flex;flex-direction:column;align-items:flex-start;text-align:start;background:var(--card);border:1.5px solid var(--line);padding:6px 12px}
 /* temporizador */
 .timer{position:fixed;inset:0;z-index:50;background:#120e0c;color:#fff;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .timer.on{display:flex}
@@ -281,7 +290,7 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 <div class="rest" id="rest" role="timer"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const VERSION='2026.12.17-14';
+const VERSION='2026.12.17-15';
 const APP_URL='https://arizalex21.github.io/Forja/';
 /* c: h=halterofilia, g=gimnásticos, p=pesas (kettlebell, mancuernas, balón), m=cardio
    eq: barra, kb, db, dom (barra de dominadas o anillas), comba, remo, bici, cajon, balon (sin material = [])
@@ -975,7 +984,7 @@ function marksView(){
   const tabs=`<div class="tabs" role="tablist">${[['rm','RM'],['bench','Benchmarks'],['log','Historial']].map(([k,n])=>`<button role="tab" data-mtab="${k}" aria-selected="${mtab===k}">${n}</button>`).join('')}</div>`;
   let body='';
   if(mtab==='rm'){
-    body=allLifts().map(([id,n])=>{const b=bestRM(id);return `<button class="rrow" data-rm="${id}"><span class="tx"><b>${esc(n)}</b><span class="mut">${b?(b.x.r>1?`${kgf(b.x.kg)} kg × ${b.x.r} · `:'')+fmtD(b.x.d):'Sin marca'}</span></span><span class="big${b?'':' none'}">${b?`${b.x.r>1?'≈':''}${kgf(b.v)}<small>kg 1RM</small>`:'—'}</span></button>`}).join('')+
+    body=allLifts().map(([id,n])=>{const b=bestRM(id);return `<button class="rrow" data-rm="${id}"><span class="tx"><b>${esc(n)}</b><span class="mut">${b?(b.x.r>1?`${kgf(b.x.kg)} kg × ${b.x.r} · `:'')+fmtD(b.x.d):'Sin marca'}</span></span>${spark(id)}<span class="big${b?'':' none'}">${b?`${b.x.r>1?'≈':''}${kgf(b.v)}<small>kg 1RM</small>`:'—'}</span></button>`}).join('')+
     `<button class="ghost" data-newlift style="width:100%;margin-top:10px">＋ Otro ejercicio</button>`;
   }else if(mtab==='bench'){
     body=`<p class="mut" style="margin:6px 0 0">Los WOD clásicos de referencia. Repítelos cada pocos meses para ver cómo mejoras.</p>`+BENCH.map(b=>{const x=benchBest(b);return `<button class="rrow" data-bench="${b.id}"><span class="tx"><b>${b.n}</b><span class="mut">${esc(b.d)}</span></span><span class="big${x?'':' none'}">${x?scoreTxt(b.t,x.v)+`<small>${x.rx?'RX':'escalado'}</small>`:'—'}</span></button>`}).join('');
@@ -992,6 +1001,7 @@ function rmSheet(id){
     ${b?`<div class="best"><b>${b.x.r>1?'≈':''}${kgf(b.v)} kg</b><span class="mut">${b.x.r>1?`Estimado desde ${kgf(b.x.kg)} kg × ${b.x.r}`:'Tu 1RM'} · ${fmtD(b.x.d)}</span></div>`:''}
     <h4>Nueva marca</h4>
     <form id="fRM" data-id="${id}" style="display:grid;gap:8px"><div class="row"><input id="rkg" type="number" inputmode="decimal" step="0.5" min="1" max="500" placeholder="Kilos" required><select id="rr">${[1,2,3,4,5,6,8,10].map(r=>`<option value="${r}">${r} rep${r>1?'s':''}</option>`).join('')}</select><input id="rd" type="date" value="${today()}" required></div><button class="btn" style="min-height:48px">Guardar</button></form>
+    ${b?`<h4>Evolución del 1RM</h4>${lineChart(rmSeries(id),v=>kgf(v),'#e8461a')}`:''}
     ${pc}
     <h4>Historial</h4>${h.length?h.map(x=>`<div class="hist"><span class="tx"><b>${kgf(x.kg)} kg</b> × ${x.r} <span class="mut">· ${fmtD(x.d)}</span></span><button class="x" data-delrm="${id}|${x.at}" aria-label="Borrar">×</button></div>`).join(''):'<p class="mut">Sin marcas todavía.</p>'}
     ${String(id).startsWith('c_')?`<button class="ghost" data-dellift="${id}" style="width:100%;margin-top:12px;color:var(--acc);border-color:var(--acc)">Borrar este ejercicio</button>`:''}
@@ -1009,6 +1019,7 @@ function benchSheet(id){
     ${x?`<div class="best"><b>${scoreTxt(b.t,x.v)}</b><span class="mut">Tu mejor marca ${x.rx?'RX':'escalada'} · ${fmtD(x.d)}</span></div>`:''}
     <h4>Nuevo resultado</h4>
     <form id="fB" data-id="${id}" style="display:grid;gap:8px">${scoreInputs(b.t)}<div class="seg" id="rxs"><button type="button" data-rx="1" aria-pressed="true">RX</button><button type="button" data-rx="0" aria-pressed="false">Escalado</button></div><div class="row"><input id="bd" type="date" value="${today()}" required><input id="bn" placeholder="Nota (opcional)" maxlength="80"></div><button class="btn" style="min-height:48px">Guardar</button></form>
+    ${h.length>=2?`<h4>Evolución</h4>${lineChart(h.map(y=>({d:y.d,v:y.v})),v=>scoreTxt(b.t,Math.round(v)),'#e8461a',b.t==='time')}${b.t==='time'?'<p class="mut" style="margin:0">Más arriba = más rápido.</p>':''}`:''}
     <h4>Historial</h4>${h.length?h.map(y=>`<div class="hist"><span class="tx"><b>${scoreTxt(b.t,y.v)}</b> ${y.rx?'<span class="tag">RX</span>':'<span class="tag">escalado</span>'} <span class="mut">· ${fmtD(y.d)}${y.n?' · '+esc(y.n):''}</span></span><button class="x" data-delb="${id}|${y.at}" aria-label="Borrar">×</button></div>`).join(''):'<p class="mut">Sin resultados todavía.</p>'}
     <button class="ghost" data-close style="width:100%;margin-top:10px">Cerrar</button>`);
 }
@@ -1114,17 +1125,116 @@ function drawTimer(){
 
 /* ---------- bloques de inicio ---------- */
 let sec='home';
-const SECN={moves:'MOVIMIENTOS',marks:'MARCAS',cf:'CROSSFIT',bike:'CICLISMO',bplan:'SALIDA EN BICI',bdat:'MIS DATOS',wod:'WOD',mob:'MOVILIDAD',gym:'GIMNÁSTICOS',nut:'NUTRICIÓN'};
-const PARENT={moves:'cf',marks:'cf',wod:'cf',mob:'cf',gym:'cf',nut:'cf',cf:'home',bike:'home',bplan:'bike',bdat:'bike'};
+const SECN={str:'FUERZA',moves:'MOVIMIENTOS',marks:'MARCAS',cf:'CROSSFIT',bike:'CICLISMO',bplan:'SALIDA EN BICI',bdat:'MIS DATOS',wod:'WOD',mob:'MOVILIDAD',gym:'GIMNÁSTICOS',nut:'NUTRICIÓN'};
+const PARENT={str:'cf',moves:'cf',marks:'cf',wod:'cf',mob:'cf',gym:'cf',nut:'cf',cf:'home',bike:'home',bplan:'bike',bdat:'bike'};
 function homeView(){
   const lv=SK.filter(s=>DB.gym[s.id]!=null).map(s=>`<span class="mini">${s.i} ${esc(s.n)} · ${DB.gym[s.id]+1}/${s.st.length}</span>`).join('');
   return `<div class="blocks">
   <button class="block bw" data-sec="wod"><span class="bi">🔥</span><span class="bt"><b>WOD</b><span>El entreno del día o tu programación de la semana.</span>${DB.cur?`<span class="mini">Último: ${esc(DB.cur.name)} · ${FMTL[DB.cur.fmt]} ${DB.cur.dur}′</span>`:''}</span><span class="ba">›</span></button>
+  <button class="block bf" data-sec="str"><span class="bi">🏋️</span><span class="bt"><b>Fuerza</b><span>Bloques de 4 o 6 semanas para subir tu RM, con test al final.</span>${DB.str&&!DB.str.finished?`<span class="mini">${esc(SLIFTS.find(x=>x[0]===DB.str.lift)[1])} · ${Object.keys(DB.str.done).length}/${strSessions(DB.str).length}</span>`:''}</span><span class="ba">›</span></button>
   <button class="block bv" data-sec="moves"><span class="bi">📚</span><span class="bt"><b>Movimientos</b><span>Técnica de cada ejercicio: claves, errores y cómo escalarlo.</span></span><span class="ba">›</span></button>
   <button class="block by" data-sec="marks"><span class="bi">🏆</span><span class="bt"><b>Marcas</b><span>Tus RM, benchmarks como Fran o Murph y el historial de WODs.</span></span><span class="ba">›</span></button>
   <button class="block bg" data-sec="gym"><span class="bi">🤸</span><span class="bt"><b>Gimnásticos</b><span>Progresiones paso a paso: dominadas, pino, dobles, muscle-up…</span>${lv?`<span class="minis">${lv}</span>`:''}</span><span class="ba">›</span></button>
   <button class="block bn" data-sec="nut"><span class="bi">🥗</span><span class="bt"><b>Nutrición</b><span>Nota diaria de lo que comes, agua y qué comer para entrenar.</span>${DB.nut.p&&(DB.nut.diary[today()]||[]).length?`<span class="mini">Hoy: ${dayScore(today()).tot.toLocaleString('es-ES')}/10 · 💧 ${((DB.nut.water[today()]||0)*.25).toLocaleString('es-ES')} L</span>`:''}</span><span class="ba">›</span></button>
   </div>`;
+}
+
+/* ---------- gráficas de progreso ---------- */
+function lineChart(pts,fy,col,inv){
+  pts=pts.slice().sort((a,b)=>a.d.localeCompare(b.d));if(pts.length<2)return '<p class="mut" style="margin:4px 0">Con dos registros o más verás aquí tu evolución.</p>';
+  const t=s=>new Date(s).getTime(),t0=t(pts[0].d),t1=Math.max(t0+864e5,t(pts[pts.length-1].d)),vs=pts.map(x=>x.v);
+  let mn=Math.min(...vs),mx=Math.max(...vs);const pad=(mx-mn)*.15||Math.max(1,mx*.05);mn-=pad;mx+=pad;
+  const X=d=>28+(t(d)-t0)/(t1-t0)*300,Y=v=>{const r=(v-mn)/(mx-mn);return 140-(inv?1-r:r)*120};
+  const path=pts.map((p,i)=>`${i?'L':'M'}${X(p.d).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+  const f=pts[0],l=pts[pts.length-1];
+  return `<svg viewBox="0 0 340 165" class="chart" role="img" aria-label="Evolución"><line x1="28" x2="328" y1="20" y2="20" class="gl"/><line x1="28" x2="328" y1="140" y2="140" class="gl"/>
+  <text x="0" y="${inv?136:24}" class="lb">${fy(mx-pad)}</text><text x="0" y="${inv?24:136}" class="lb">${fy(mn+pad)}</text>
+  <path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${X(p.d).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.5" fill="${col}"/>`).join('')}
+  <text x="28" y="160" class="lb">${fmtD(f.d)}</text><text x="328" y="160" class="lb" text-anchor="end">${fmtD(l.d)}</text></svg>`;
+}
+function rmSeries(id){const by={};(DB.rm[id]||[]).forEach(x=>{const v=e1rm(x.kg,x.r);if(!by[x.d]||v>by[x.d])by[x.d]=v});return Object.entries(by).map(([d,v])=>({d,v}))}
+function spark(id){const S=rmSeries(id).sort((a,b)=>a.d.localeCompare(b.d));if(S.length<2)return '';const vs=S.map(x=>x.v),mn=Math.min(...vs),mx=Math.max(...vs)||1;const pts=S.map((p,i)=>`${(i/(S.length-1)*60).toFixed(1)},${(18-(p.v-mn)/((mx-mn)||1)*16).toFixed(1)}`).join(' ');const up=vs[vs.length-1]>=vs[0];return `<svg viewBox="0 0 62 20" class="spark" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?'#16a34a':'#dc2626'}" stroke-width="2"/></svg>`}
+
+/* ---------- bloques de fuerza ---------- */
+const SLIFTS=[['bs','Sentadilla trasera'],['fs','Sentadilla frontal'],['dl','Peso muerto'],['sp','Press estricto'],['pp','Push press'],['bp','Press de banca']];
+const STPL={
+ 4:[{n:'Acumulación',s:[[4,6,70]]},{n:'Carga',s:[[5,4,77.5]]},{n:'Intensidad',s:[[5,3,82.5]]},{n:'Test',test:1,s:[[1,3,85],[1,1,92.5]]}],
+ 6:[{n:'Base',s:[[5,5,70]]},{n:'Base',s:[[5,5,75]]},{n:'Carga',s:[[4,4,80]]},{n:'Descarga',s:[[3,5,65]]},{n:'Intensidad',s:[[5,3,85]]},{n:'Pico y test',test:1,s:[[3,2,90]]}]
+};
+const kr=x=>Math.max(20,Math.round(x/2.5)*2.5);
+function strSessions(B){
+  const out=[];STPL[B.weeks].forEach((w,wi)=>{for(let di=0;di<B.dpw;di++){const light=di===1&&!w.test;out.push({w:wi,d:di,n:w.n+(light?' · ligero':''),test:w.test&&di===B.dpw-1,sets:w.s.map(([s,r,p])=>light?[s,r+2,p-10]:[s,r,p])})}});return out;
+}
+function warmSets(rm,pct){const L=[['Barra vacía',10,0],['',5,40],['',3,55],['',2,65],['',1,75]].filter(x=>x[2]<pct-7);return L.map(([n,r,p])=>n?`${n} × ${r}`:`${kgf(kr(rm*p/100))} kg × ${r}`)}
+function strView(){
+  const B=DB.str;
+  if(!B||B.finished)return strCfg(B);
+  const S=strSessions(B),cur=S.findIndex(s=>!B.done[s.w+'-'+s.d]),name=SLIFTS.find(x=>x[0]===B.lift)[1],doneN=Object.keys(B.done).length;
+  return `<section class="card"><div class="wodh"><h3>${esc(name)}</h3><span class="fmt" style="background:#b91c1c">${B.weeks} SEMANAS</span></div>
+  <p class="mut" style="margin:4px 0 0">1RM de partida: ${kgf(B.rm)} kg · ${B.dpw} ${B.dpw>1?'días':'día'} por semana · desde el ${fmtD(B.start)}</p>
+  <span class="pbar"><i style="width:${doneN/S.length*100}%;background:#b91c1c"></i></span><p class="mut" style="margin:4px 0 0">${doneN} de ${S.length} sesiones</p></section>
+  ${S.map((s,i)=>{const k=s.w+'-'+s.d,dn=B.done[k],open=i===cur;const top=Math.max(...s.sets.map(x=>x[2]));
+    return `<details class="card ses${dn?' dn':''}" ${open?'open':''}><summary><b>Semana ${s.w+1}${B.dpw>1?' · día '+(s.d+1):''}</b> · ${esc(s.n)} ${dn?'✓':''}<span class="mut" style="display:block;font-weight:400">${s.sets.map(([a,r,p])=>`${a}×${r} al ${String(p).replace('.',',')}%`).join(' + ')}</span></summary>
+    <p class="mut" style="margin:6px 0 2px"><b>Calentamiento:</b> ${warmSets(B.rm,top).join(' · ')}</p>
+    ${s.sets.map(([a,r,p],j)=>`<div class="gd"><div class="gdh"><span class="nm"><b>${kgf(kr(B.rm*p/100))} kg</b><span class="mut">${a} ${a>1?'series':'serie'} × ${r} reps · ${String(p).replace('.',',')}%</span></span></div><div class="sets">${Array.from({length:a},(_,q)=>{const sk=k+'-'+j+'-'+q;return `<button class="set" data-sset="${sk}" aria-pressed="${!!B.sets[sk]}" style="${B.sets[sk]?'background:#b91c1c;border-color:#b91c1c':''}">${B.sets[sk]?'✓':q+1}</button>`}).join('')}</div></div>`).join('')}
+    <p class="mut" style="margin:6px 0 0">Descansa ${top>=85?'3':'2'} min entre series. ${top>=85?'Si la técnica cae, para y repite la semana.':''}</p>
+    ${s.test?`<div class="goal" style="background:light-dark(#fee2e2,#3b0a0a)"><b>🏁 Test de 1RM</b><br>Tras las series, sube de poco en poco (${kgf(kr(B.rm*.95))} → ${kgf(kr(B.rm))} → ${kgf(kr(B.rm*1.025))} kg…) con 3 min de descanso, siempre con buena técnica y con alguien que te ayude o con seguros.</div>
+      <form id="fST" class="row" style="margin-top:8px"><input id="strm" type="number" inputmode="decimal" step="0.5" min="20" max="500" placeholder="Tu nuevo 1RM (kg)" required><button class="btn" style="background:#b91c1c">Guardar y terminar</button></form>`:
+      `<button class="btn" data-sdone="${k}" style="width:100%;margin-top:10px;min-height:48px;background:${dn?'var(--ok)':'#b91c1c'}">${dn?'✓ Hecha (tocar para desmarcar)':'✓ Sesión hecha'}</button>`}
+  </details>`}).join('')}
+  <button class="ghost" data-snew style="width:100%;margin-top:14px">Empezar otro bloque</button>`;
+}
+function strCfg(B){
+  const D=DB.strCfg=Object.assign({lift:'bs',weeks:6,dpw:1},DB.strCfg||{}),b=bestRM(D.lift);
+  const ch=(k,v,l)=>`<button class="fc" data-sc="${k}" data-v="${v}" aria-pressed="${String(D[k])===String(v)}">${l}</button>`;
+  return `${B&&B.finished?`<section class="card"><h3>🏁 Bloque terminado</h3><p>${esc(SLIFTS.find(x=>x[0]===B.lift)[1])}: de ${kgf(B.rm)} a <b>${kgf(B.result)} kg</b> (${B.result>=B.rm?'+':''}${kgf(B.result-B.rm)} kg). Guardado en Marcas.</p></section>`:''}
+  <section class="card"><h3>Nuevo bloque de fuerza</h3><p class="mut" style="margin:4px 0 0">Un plan de varias semanas que sube el % de tu RM poco a poco y termina con un test para ver cuánto has mejorado.</p>
+  <div class="lbl">Ejercicio</div><div class="chips">${SLIFTS.map(([k,n])=>ch('lift',k,n)).join('')}</div>
+  <div class="lbl">Tu 1RM actual (kg)</div><input id="srm" type="number" inputmode="decimal" step="0.5" min="20" max="500" value="${b?kgf(b.v).replace(',','.'):''}" placeholder="${b?'':'Si no lo sabes, pon el peso que harías 1 vez con buena técnica'}" style="max-width:220px">
+  ${b?`<p class="mut" style="margin:4px 0 0">Cogido de Marcas${b.x.r>1?' (estimado)':''}.</p>`:''}
+  <div class="lbl">Duración</div><div class="chips">${ch('weeks',4,'4 semanas')}${ch('weeks',6,'6 semanas')}</div>
+  <div class="lbl">Días por semana con este ejercicio</div><div class="chips">${ch('dpw',1,'1 día')}${ch('dpw',2,'2 días')}</div>
+  <button class="btn go" data-sgo style="background:#b91c1c">🏋️ Crear bloque</button></section>`;
+}
+
+/* ---------- tiempo de la ruta (Open-Meteo) ---------- */
+const WXC=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌧️':c<=86?'🌨️':'⛈️';
+const CARD=d=>['N','NE','E','SE','S','SO','O','NO'][Math.round(((d%360)+360)%360/45)%8];
+const CARDN={N:'norte',NE:'noreste',E:'este',SE:'sureste',S:'sur',SO:'suroeste',O:'oeste',NO:'noroeste'};
+let wxCache={};
+async function getWx(B){
+  if(!B.loc)return null;const k=`${B.loc.lat},${B.loc.lon},${B.date}`;
+  if(wxCache[k]&&Date.now()-wxCache[k].at<30*60e3)return wxCache[k].d;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${B.loc.lat}&longitude=${B.loc.lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code&timezone=auto&start_date=${B.date}&end_date=${B.date}`;
+  const r=await fetch(u);if(!r.ok)throw new Error('wx');const d=await r.json();wxCache[k]={at:Date.now(),d};return d;
+}
+function wxSummary(d,B,R){
+  const H=d.hourly,st=hm(B.time),en=st+R.mins,idx=[];
+  H.time.forEach((t,i)=>{const m=+t.slice(11,13)*60;if(m>=Math.floor(st/60)*60&&m<=en)idx.push(i)});
+  if(!idx.length)return null;
+  const g=a=>idx.map(i=>H[a][i]),avg=a=>g(a).reduce((x,y)=>x+y,0)/idx.length,max=a=>Math.max(...g(a)),min=a=>Math.min(...g(a));
+  const wd=(()=>{let sx=0,sy=0;idx.forEach(i=>{sx+=Math.sin(H.wind_direction_10m[i]*Math.PI/180);sy+=Math.cos(H.wind_direction_10m[i]*Math.PI/180)});return (Math.atan2(sx,sy)*180/Math.PI+360)%360})();
+  return {idx,H,tAvg:avg('apparent_temperature'),tMin:min('temperature_2m'),tMax:max('temperature_2m'),rain:max('precipitation_probability'),mm:g('precipitation').reduce((a,b)=>a+b,0),wind:avg('wind_speed_10m'),gust:max('wind_gusts_10m'),wd};
+}
+function wxCard(W,B){
+  const tips=[],dir=CARD(W.wd);
+  if(W.wind>=20)tips.push(`Viento del ${CARDN[dir]} de ${Math.round(W.wind)} km/h: empieza la ruta hacia el ${CARDN[dir]} (contra el viento) y vuelve con él a favor.`);
+  if(W.gust>=50)tips.push(`Rachas de hasta ${Math.round(W.gust)} km/h: cuidado en bajadas, puentes y zonas abiertas.`);
+  if(W.rain>=40)tips.push(`Probabilidad de lluvia de hasta el ${W.rain} %: chubasquero, luces encendidas y más distancia para frenar.`);
+  if(W.tMin<=3)tips.push('Puede haber hielo en zonas de sombra a primera hora: ojo en las curvas.');
+  if(W.tMax>=30)tips.push('Mucho calor: sal pronto, bebe más y lleva sales.');
+  if(!tips.length)tips.push('Buen tiempo para salir.');
+  return `<section class="card"><div class="wodh"><h3 style="font-size:24px">Tiempo en la ruta</h3><span class="mut">${esc(B.loc.name)} · ${fmtD(B.date)}</span></div>
+  <div class="kpis3 k4"><div><b>${Math.round(W.tMin)}–${Math.round(W.tMax)}°</b>sensación ${Math.round(W.tAvg)}°</div><div><b>${W.rain}%</b>lluvia${W.mm>=.5?' · '+String(Math.round(W.mm*10)/10).replace('.',',')+' mm':''}</div><div><b>${Math.round(W.wind)}</b>km/h del ${dir} <span class="warr" style="transform:rotate(${Math.round(W.wd+180)}deg)">↑</span></div><div><b>${Math.round(W.gust)}</b>km/h rachas</div></div>
+  <div class="wxh">${W.idx.map(i=>`<div><span>${W.H.time[i].slice(11,16)}</span><b>${WXC(W.H.weather_code[i])}</b><span>${Math.round(W.H.temperature_2m[i])}°</span><span class="mut">${W.H.precipitation_probability[i]}%</span><span class="mut">${Math.round(W.H.wind_speed_10m[i])} <i class="warr" style="transform:rotate(${Math.round(W.H.wind_direction_10m[i]+180)}deg)">↑</i></span></div>`).join('')}</div>
+  <ul class="tips">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="mut" style="margin:6px 0 0">Previsión de Open-Meteo. La flecha indica hacia dónde sopla el viento.</p></section>`;
+}
+function bikeWhereHtml(B){
+  const days=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);days.push([ymdD(d),i===0?'Hoy':i===1?'Mañana':d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})])}
+  if(!days.some(x=>x[0]===B.date))B.date=days[0][0];
+  return `<div class="lbl">¿Qué día?</div><div class="chips">${days.map(([k,n])=>`<button class="fc" data-bday="${k}" aria-pressed="${B.date===k}">${n}</button>`).join('')}</div>
+  <div class="lbl">¿Desde dónde sales? (para la previsión)</div>
+  <div class="row"><input id="bloc" placeholder="Pueblo o ciudad" value="${esc(B.loc?B.loc.name:'')}" autocomplete="off" style="flex:1 1 160px"><button class="ghost" data-bgeo style="flex:0 0 auto">📍 Aquí</button></div><div class="sres" id="blocres"></div>`;
 }
 
 /* ---------- carpetas ---------- */
@@ -1183,7 +1293,8 @@ function bikeView(){
   <div class="lbl">Kilómetros</div><div class="row"><input id="bkm" type="number" inputmode="numeric" min="5" max="400" value="${B.km}" style="flex:0 0 100px;align-self:flex-start"><div class="chips">${[30,60,90,120,160].map(k=>`<button class="fc" data-bkm="${k}">${k}</button>`).join('')}</div></div>
   <div class="lbl">Tipo de ruta</div><div class="chips">${BTYPE.map(([k,n])=>ch('type',k,n)).join('')}</div>
   <div class="lbl">Ritmo</div><div class="chips">${BPACE.map(([k,n])=>ch('pace',k,n)).join('')}</div>
-  <div class="lbl">Tiempo</div><div class="chips">${BTEMP.map(([k,n])=>ch('temp',k,n)).join('')}</div>
+  <div class="lbl">Tiempo</div><div class="chips">${BTEMP.map(([k,n])=>ch('temp',k,n)).join('')}</div>${B.loc?'<p class="mut" style="margin:4px 0 0">Se ajusta solo con la previsión al preparar la salida.</p>':''}
+  ${bikeWhereHtml(B)}
   <div class="lbl">Hora de salida</div><input id="btime" type="time" value="${esc(B.time)}" style="max-width:180px">
   ${btab==='nut'?`<div class="lbl">¿Qué has comido o vas a comer antes?</div><div class="chips">${QLAST.map(([k,n])=>ch('last',k,n)).join('')}</div>
   ${(DB.nut.diary[today()]||[]).length?`<button class="ghost sm" data-buse style="margin-top:8px">📝 Usar lo último que apunté en «Hoy»</button>`:''}
@@ -1243,6 +1354,8 @@ function kitList(p,B){
   if(B.temp==='templado'){add('Ropa','Chaleco o cortavientos ligero');add('Ropa','Manguitos por si refresca')}
   if(B.temp==='calor'){add('Ropa','Maillot claro y transpirable');add('Ropa','Crema solar (repite en salidas largas)');add('Ropa','Gorra bajo el casco o pañuelo')}
   if(B.type==='montana')add('Ropa','Cortavientos para las bajadas, aunque haga calor');
+  if(B.wx&&B.wx.rain>=40){add('Ropa','Chubasquero');add('Lo básico','Luz delantera y trasera encendidas por la lluvia');add('Ropa','Guardabarros si los tienes')}
+  if(B.wx&&B.wx.tMin<=3)add('Ropa','Guantes de invierno y capa extra: puede haber hielo a primera hora');
   if(B.type==='mtb'){add('MTB','Mochila o riñonera de hidratación');add('MTB','Guantes');add('MTB','Mini botiquín (gasas, tiritas, antiséptico)');add('MTB','Ruta descargada en el GPS o en el móvil')}
   if(R.h>=4)add('Lo básico','Dinero para avituallar en la ruta');
   return L;
@@ -1368,7 +1481,7 @@ function strBlock(k,P){
   const skills=SK.filter(s=>s.id==='hspu'||s.id==='pistol'||(s.id==='du'?P.eq.includes('comba'):P.eq.includes('dom')));
   if(hasBar&&(k%2===0||!skills.length)){
     const [id,n]=STRL[Math.floor(k/ (skills.length?2:1))%STRL.length],[sc,pc]=pickOne(SCH),b=bestRM(id);
-    return {t:'Fuerza',n,sub:`${sc} al ${pc}% de tu 1RM`+(b?` → ${kgf(b.v*pc/100)} kg`:' (sin RM guardado: un peso exigente con buena técnica)'),rest:'Descansa 2 min entre series.'};
+    return {t:'Fuerza',n,sub:(DB.str&&!DB.str.finished?'Si tienes un bloque de Fuerza activo, haz hoy su sesión. Si no: ':'')+`${sc} al ${pc}% de tu 1RM`+(b?` → ${kgf(b.v*pc/100)} kg`:' (sin RM guardado: un peso exigente con buena técnica)'),rest:'Descansa 2 min entre series.'};
   }
   const s=skills[Math.floor(k/2)%skills.length]||SK[1],l=DB.gym[s.id];
   return {t:'Habilidad',n:s.n,skill:s.id,sub:l==null?'15 min: elige tu nivel en Gimnásticos y haz la sesión.':`15 min de tu sesión de nivel ${l+1} (${s.st[l].n}).`};
@@ -2006,7 +2119,7 @@ function header(){
 function render(){
   header();
   $$('.nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('#app').innerHTML=tab==='wod'?(sec==='home'?rootView():sec==='cf'?homeView():sec==='bike'?bikeHome():sec==='bplan'?bikeView():sec==='bdat'?profileForm(!DB.nut.p,1):sec==='wod'?wodView():sec==='moves'?movesView():sec==='marks'?marksView():sec==='nut'?nutView():gymView()):mobView();
+  $('#app').innerHTML=tab==='wod'?(sec==='home'?rootView():sec==='cf'?homeView():sec==='bike'?bikeHome():sec==='bplan'?bikeView():sec==='bdat'?profileForm(!DB.nut.p,1):sec==='wod'?wodView():sec==='str'?strView():sec==='moves'?movesView():sec==='marks'?marksView():sec==='nut'?nutView():gymView()):mobView();
   $('#foot').innerHTML=`Motus · v${VERSION}<br>Pesos y escalados orientativos. Entrena con cabeza.`;
 }
 function curDay(){const W=DB.week;if(!W)return null;const t=today(),sel=wsel||(W.days.find(x=>x.d===t)?t:W.days[0].d);return W.days.find(x=>x.d===sel)}
@@ -2033,12 +2146,23 @@ document.addEventListener('click',async ev=>{
   if(!b)return;const d=b.dataset;
   if(d.tab){setTab(d.tab);return}
   if(d.sec==='mob'){setTab('mob');return}
+  if(d.sc){const D=DB.strCfg;D[d.sc]=d.sc==='lift'?d.v:+d.v;save();if(d.sc==='lift'){render();return}$$(`[data-sc="${d.sc}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.v));return}
+  if(d.sgo!==undefined){const D=DB.strCfg,rm=parseFloat(String($('#srm').value).replace(',','.'));if(!(rm>=20&&rm<=500)){toast('Pon tu 1RM en kg');return}DB.str={lift:D.lift,rm,weeks:D.weeks,dpw:D.dpw,start:today(),done:{},sets:{}};save();render();scrollTo(0,0);toast('🏋️ Bloque creado');return}
+  if(d.sset){const B=DB.str;B.sets[d.sset]=B.sets[d.sset]?0:1;if(!B.sets[d.sset])delete B.sets[d.sset];save();b.setAttribute('aria-pressed',!!B.sets[d.sset]);b.textContent=B.sets[d.sset]?'✓':(+d.sset.split('-').pop()+1);b.style.cssText=B.sets[d.sset]?'background:#b91c1c;border-color:#b91c1c':'';if(B.sets[d.sset]){const [w,dd,j]=d.sset.split('-').map(Number),ss=strSessions(B).find(x=>x.w===w&&x.d===dd),pc=ss?ss.sets[j][2]:75;startRest(pc>=85?180:120)}return}
+  if(d.sdone){const B=DB.str;if(B.done[d.sdone])delete B.done[d.sdone];else{B.done[d.sdone]=1;mark('gym');toast('💪 Sesión hecha')}stopRest();save();render();return}
+  if(d.snew!==undefined){if(d.sure!=='1'){d.sure='1';b.textContent='¿Seguro? Se cierra el bloque actual';return}DB.str=null;save();render();return}
   if(d.sec){if(d.bt)btab=d.bt;if(d.sec==='bdat')nd=null;go(d.sec);return}
   if(d.bt){btab=d.bt;render();return}
   if(d.bp){const B=DB.bike;B[d.bp]=d.v;if(d.bp==='last'){const el=$('#blt');if(el)el.hidden=d.v==='none'}save();$$(`[data-bp="${d.bp}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.v));return}
   if(d.bkm){$('#bkm').value=d.bkm;return}
   if(d.buse!==undefined){const L=(DB.nut.diary[today()]||[]).slice().sort((a,b)=>b.t.localeCompare(a.t))[0];if(L){const B=DB.bike;B.txt=L.x;B.lt=L.t;if(B.last==='none')B.last='normal';save();render()}return}
-  if(d.bgo!==undefined){const B=DB.bike,km=parseInt($('#bkm').value,10);if(!(km>=5&&km<=400)){toast('Pon entre 5 y 400 km');return}B.km=km;B.time=$('#btime').value||B.time;const bl=$('#blast');if(bl)B.lt=bl.value||B.lt;const bx=$('#btxt');if(bx)B.txt=bx.value.trim();B.show=1;save();$('#bout').innerHTML=btab==='nut'?bikePlan(DB.nut.p||{alg:[],diet:'omni'},B):bikeKit(DB.nut.p||{alg:[],diet:'omni'},B);setTimeout(()=>{const el=$('#bout');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
+  if(d.bday){DB.bike.date=d.bday;save();$$('[data-bday]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(d.bgeo!==undefined){if(!navigator.geolocation){toast('Tu móvil no da la ubicación');return}toast('Buscando tu ubicación…');navigator.geolocation.getCurrentPosition(async pos=>{const B=DB.bike;B.loc={name:'Mi ubicación',lat:+pos.coords.latitude.toFixed(3),lon:+pos.coords.longitude.toFixed(3)};save();const el=$('#bloc');if(el)el.value=B.loc.name;toast('📍 Ubicación guardada')},()=>toast('No se pudo obtener la ubicación'),{timeout:10000,maximumAge:600000});return}
+  if(d.bplace){const [lat,lon,...n]=d.bplace.split('|');DB.bike.loc={name:n.join('|'),lat:+lat,lon:+lon};save();$('#bloc').value=DB.bike.loc.name;$('#blocres').innerHTML='';return}
+  if(d.bgo!==undefined){const B=DB.bike,km=parseInt($('#bkm').value,10);if(!(km>=5&&km<=400)){toast('Pon entre 5 y 400 km');return}B.km=km;B.time=$('#btime').value||B.time;const bl=$('#blast');if(bl)B.lt=bl.value||B.lt;const bx=$('#btxt');if(bx)B.txt=bx.value.trim();B.show=1;
+    const lv=($('#bloc')||{}).value;if(B.loc&&lv!==undefined&&lv.trim()!==B.loc.name){B.loc=null}
+    B.wx=null;if(B.loc){$('#bout').innerHTML='<p class="empty">Consultando la previsión…</p>';try{const wd=await getWx(B),W=wd&&wxSummary(wd,B,bikeCalc(B));if(W){B.wx={rain:W.rain,wind:W.wind,gust:W.gust,tMin:W.tMin,tMax:W.tMax};B.temp=W.tAvg<10?'frio':W.tAvg>25?'calor':'templado';$$('[data-bp="temp"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===B.temp));B._W=W}}catch(e){toast('No se pudo cargar la previsión')}}
+    save();const P=DB.nut.p||{alg:[],diet:'omni'};$('#bout').innerHTML=(B._W?wxCard(B._W,B):'')+(btab==='nut'?bikePlan(P,B):bikeKit(P,B));setTimeout(()=>{const el=$('#bout');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
   if(d.bshare!==undefined){shareText('🚴 Mi plan para '+DB.bike.km+' km (Motus)\n\n'+[...$$('.tli')].map(el=>el.innerText.replace(/\n+/g,'\n')).join('\n\n'));return}
   if(d.bkshare!==undefined){const B=DB.bike;shareText('🎒 Qué llevar · '+B.km+' km (Motus)\n'+kitList(DB.nut.p||{alg:[]},B).map(x=>'☐ '+x[1]).join('\n'));return}
   if(d.bkreset!==undefined){const B=DB.bike;B.kit[`${B.km}|${B.type}|${B.temp}`]={};save();$('#bout').innerHTML=bikeKit(DB.nut.p||{alg:[]},B);return}
@@ -2147,7 +2271,9 @@ document.addEventListener('pointerdown',ev=>{
   const n=Date.now();taps=n-tapT<700?taps+1:1;tapT=n;
   if(taps>=7){taps=0;toast(`Motus v${VERSION}`)}
 });
-document.addEventListener('input',ev=>{if(ev.target.id==='mq'){mq=ev.target.value;$('#mlist').innerHTML=movesList()}});
+let locT=null;
+document.addEventListener('input',ev=>{
+  if(ev.target.id==='bloc'){clearTimeout(locT);const q=ev.target.value.trim();if(q.length<3){$('#blocres').innerHTML='';return}locT=setTimeout(async()=>{try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=es&name='+encodeURIComponent(q));const j=await r.json();$('#blocres').innerHTML=(j.results||[]).map(x=>`<button data-bplace="${x.latitude.toFixed(3)}|${x.longitude.toFixed(3)}|${esc(x.name)}">📍 ${esc(x.name)}<span class="mut">${esc([x.admin2||x.admin1,x.country].filter(Boolean).join(', '))}</span></button>`).join('')||'<p class="mut">Sin resultados</p>'}catch(e){$('#blocres').innerHTML='<p class="mut">No se pudo buscar. Revisa la conexión.</p>'}},400);return}if(ev.target.id==='mq'){mq=ev.target.value;$('#mlist').innerHTML=movesList()}});
 document.addEventListener('change',async ev=>{
   if(ev.target.dataset&&ev.target.dataset.bkit!==undefined){const B=DB.bike,k=`${B.km}|${B.type}|${B.temp}`;B.kit[k]=B.kit[k]||{};B.kit[k][ev.target.dataset.bkit]=ev.target.checked?1:0;save();const f=$('#bout .fmt');if(f){const L=kitList(DB.nut.p||{alg:[]},B);f.textContent=L.filter(x=>B.kit[k][x[1]]).length+'/'+L.length}return}
   if(ev.target.id!=='imp')return;
@@ -2169,6 +2295,7 @@ document.addEventListener('submit',ev=>{
     const id=f.dataset.id,prev=bestRM(id);(DB.rm[id]=DB.rm[id]||[]).push({kg,r,d:dd,at:Date.now()});save();
     const now=bestRM(id);toast(!prev||now.v>prev.v+.01?'🎉 ¡Nueva mejor marca!':'Guardado');rmSheet(id);render();return;
   }
+  if(f.id==='fST'){const v=parseFloat(String($('#strm').value).replace(',','.'));if(!(v>=20&&v<=500)){toast('Pon un peso válido');return}const B=DB.str;(DB.rm[B.lift]=DB.rm[B.lift]||[]).push({kg:v,r:1,d:today(),at:Date.now()});const S=strSessions(B);S.forEach(x=>B.done[x.w+'-'+x.d]=1);B.result=v;B.finished=1;mark('gym');save();render();scrollTo(0,0);toast(v>B.rm?'🎉 ¡Nuevo récord!':'Guardado');return}
   if(f.id==='fN'){
     nd.age=+$('#na').value;nd.h=+$('#nh').value;nd.kg=parseFloat(String($('#nk').value).replace(',','.'));
     if(!nd.sex){toast('Elige mujer u hombre');return}
@@ -2218,19 +2345,19 @@ async function exportData(){
 }
 
 /* actualización automática */
-async function checkUpdate(){
+async function checkUpdate(first){
   if(!/^https:/.test(location.protocol)||TM)return;
   try{
     const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const m=(await r.text()).match(/const VERSION='([^']+)'/);
-    if(m&&m[1]!==VERSION&&!sessionStorage.getItem('forja_up_'+m[1])){sessionStorage.setItem('forja_up_'+m[1],'1');location.reload()}
+    if(m&&m[1]!==VERSION){if(first&&!sessionStorage.getItem('forja_up_'+m[1])){sessionStorage.setItem('forja_up_'+m[1],'1');location.reload();return}if(!$('#upd')){const u=document.createElement('button');u.id='upd';u.className='upd';u.textContent='Nueva versión · tocar para actualizar';u.onclick=()=>location.reload();document.body.appendChild(u)}}
   }catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();if(TM&&TM.run&&'wakeLock' in navigator)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})}});
 
 render();
 try{if(!localStorage.getItem('forja_intro'))showIntro()}catch(e){}
-checkUpdate();
+checkUpdate(true);
 </script>
 </body>
 </html>
