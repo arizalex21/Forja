@@ -290,7 +290,7 @@ details.ses summary{list-style:none}.ses.dn{opacity:.7}
 <div class="rest" id="rest" role="timer"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const VERSION='2026.12.17-15';
+const VERSION='2026.12.17-16';
 const APP_URL='https://arizalex21.github.io/Forja/';
 /* c: h=halterofilia, g=gimnásticos, p=pesas (kettlebell, mancuernas, balón), m=cardio
    eq: barra, kb, db, dom (barra de dominadas o anillas), comba, remo, bici, cajon, balon (sin material = [])
@@ -956,7 +956,7 @@ function moveSheet(id){
 }
 
 /* ---------- marcas ---------- */
-const LIFTS=[['bs','Sentadilla trasera'],['fs','Sentadilla frontal'],['dl','Peso muerto'],['sp','Press estricto'],['pp','Push press'],['pj','Push jerk'],['pc','Power clean'],['cl','Cargada (squat clean)'],['cj','Dos tiempos'],['ps','Power snatch'],['sn','Arrancada (snatch)'],['ohs','Sentadilla overhead'],['bp','Press de banca'],['th','Thruster']];
+const LIFTS=[['bs','Sentadilla trasera'],['fs','Sentadilla frontal'],['dl','Peso muerto'],['sp','Press estricto'],['pp','Push press'],['pj','Push jerk'],['pc','Power clean'],['cl','Cargada (squat clean)'],['cj','Dos tiempos'],['sjk','Split jerk'],['ps','Power snatch'],['sn','Arrancada (snatch)'],['ohs','Sentadilla overhead'],['bp','Press de banca'],['th','Thruster']];
 const BENCH=[
  {id:'fran',n:'Fran',t:'time',d:'21-15-9 por tiempo: thrusters (43/29 kg) y dominadas.'},
  {id:'grace',n:'Grace',t:'time',d:'30 dos tiempos (61/43 kg) por tiempo.'},
@@ -1156,14 +1156,21 @@ function rmSeries(id){const by={};(DB.rm[id]||[]).forEach(x=>{const v=e1rm(x.kg,
 function spark(id){const S=rmSeries(id).sort((a,b)=>a.d.localeCompare(b.d));if(S.length<2)return '';const vs=S.map(x=>x.v),mn=Math.min(...vs),mx=Math.max(...vs)||1;const pts=S.map((p,i)=>`${(i/(S.length-1)*60).toFixed(1)},${(18-(p.v-mn)/((mx-mn)||1)*16).toFixed(1)}`).join(' ');const up=vs[vs.length-1]>=vs[0];return `<svg viewBox="0 0 62 20" class="spark" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?'#16a34a':'#dc2626'}" stroke-width="2"/></svg>`}
 
 /* ---------- bloques de fuerza ---------- */
-const SLIFTS=[['bs','Sentadilla trasera'],['fs','Sentadilla frontal'],['dl','Peso muerto'],['sp','Press estricto'],['pp','Push press'],['bp','Press de banca']];
+const SLIFTS=[['bs','Sentadilla trasera'],['fs','Sentadilla frontal'],['dl','Peso muerto'],['ohs','Sentadilla overhead'],['sp','Press estricto'],['pp','Push press'],['pj','Push jerk'],['bp','Press de banca'],['th','Thruster'],['sn','Arrancada (snatch)','o'],['ps','Power snatch','o'],['cl','Cargada (squat clean)','o'],['pc','Power clean','o'],['cj','Dos tiempos (clean & jerk)','o'],['sjk','Split jerk','o']];
+const SLO=id=>(SLIFTS.find(x=>x[0]===id)||[])[2]==='o';
+const OLYW={sn:'Barra vacía: 2×5 de muscle snatch + sentadilla overhead',ps:'Barra vacía: 2×5 de muscle snatch + power snatch desde la cadera',cl:'Barra vacía: 2×5 de tirón de cargada + sentadilla frontal',pc:'Barra vacía: 2×5 de tirón de cargada + power clean desde colgado',cj:'Barra vacía: 2×3 de cargada + 2×3 de jerk desde los hombros',sjk:'Barra vacía: 2×5 de press tras nuca + 2×3 de split jerk con pausa'};
+const OLYL={sn:'arrancada desde colgado',ps:'power snatch desde colgado',cl:'cargada desde colgado',pc:'power clean desde colgado',cj:'cargada + 2 jerks',sjk:'jerk con pausa abajo'};
+const STPLO={
+ 4:[{n:'Técnica y volumen',s:[[5,3,70]]},{n:'Carga',s:[[6,2,78]]},{n:'Intensidad',s:[[5,2,83]]},{n:'Test',test:1,s:[[2,1,85],[1,1,90]]}],
+ 6:[{n:'Técnica',s:[[5,3,70]]},{n:'Volumen',s:[[5,3,75]]},{n:'Carga',s:[[6,2,80]]},{n:'Descarga',s:[[4,2,70]]},{n:'Intensidad',s:[[5,2,85]]},{n:'Singles y test',test:1,s:[[3,1,90]]}]
+};
 const STPL={
  4:[{n:'Acumulación',s:[[4,6,70]]},{n:'Carga',s:[[5,4,77.5]]},{n:'Intensidad',s:[[5,3,82.5]]},{n:'Test',test:1,s:[[1,3,85],[1,1,92.5]]}],
  6:[{n:'Base',s:[[5,5,70]]},{n:'Base',s:[[5,5,75]]},{n:'Carga',s:[[4,4,80]]},{n:'Descarga',s:[[3,5,65]]},{n:'Intensidad',s:[[5,3,85]]},{n:'Pico y test',test:1,s:[[3,2,90]]}]
 };
 const kr=x=>Math.max(20,Math.round(x/2.5)*2.5);
 function strSessions(B){
-  const out=[];STPL[B.weeks].forEach((w,wi)=>{for(let di=0;di<B.dpw;di++){const light=di===1&&!w.test;out.push({w:wi,d:di,n:w.n+(light?' · ligero':''),test:w.test&&di===B.dpw-1,sets:w.s.map(([s,r,p])=>light?[s,r+2,p-10]:[s,r,p])})}});return out;
+  const o=SLO(B.lift),out=[];(o?STPLO:STPL)[B.weeks].forEach((w,wi)=>{for(let di=0;di<B.dpw;di++){const light=(di===1&&!w.test)||(w.test&&B.dpw===2&&di===0);out.push({w:wi,d:di,n:(light&&w.test?'Activación antes del test':w.n)+(light&&!w.test?(o?' · '+OLYL[B.lift]:' · ligero'):''),test:w.test&&di===B.dpw-1,sets:(light&&w.test?[[3,2,70]]:w.s).map(([s,r,p])=>light&&!w.test?(o?[s,r,p-10]:[s,r+2,p-10]):[s,r,p])})}});return out;
 }
 function warmSets(rm,pct){const L=[['Barra vacía',10,0],['',5,40],['',3,55],['',2,65],['',1,75]].filter(x=>x[2]<pct-7);return L.map(([n,r,p])=>n?`${n} × ${r}`:`${kgf(kr(rm*p/100))} kg × ${r}`)}
 function strView(){
@@ -1175,9 +1182,9 @@ function strView(){
   <span class="pbar"><i style="width:${doneN/S.length*100}%;background:#b91c1c"></i></span><p class="mut" style="margin:4px 0 0">${doneN} de ${S.length} sesiones</p></section>
   ${S.map((s,i)=>{const k=s.w+'-'+s.d,dn=B.done[k],open=i===cur;const top=Math.max(...s.sets.map(x=>x[2]));
     return `<details class="card ses${dn?' dn':''}" ${open?'open':''}><summary><b>Semana ${s.w+1}${B.dpw>1?' · día '+(s.d+1):''}</b> · ${esc(s.n)} ${dn?'✓':''}<span class="mut" style="display:block;font-weight:400">${s.sets.map(([a,r,p])=>`${a}×${r} al ${String(p).replace('.',',')}%`).join(' + ')}</span></summary>
-    <p class="mut" style="margin:6px 0 2px"><b>Calentamiento:</b> ${warmSets(B.rm,top).join(' · ')}</p>
+    <p class="mut" style="margin:6px 0 2px"><b>Calentamiento:</b> ${SLO(B.lift)?esc(OLYW[B.lift])+' · '+warmSets(B.rm,top).slice(1).join(' · '):warmSets(B.rm,top).join(' · ')}</p>
     ${s.sets.map(([a,r,p],j)=>`<div class="gd"><div class="gdh"><span class="nm"><b>${kgf(kr(B.rm*p/100))} kg</b><span class="mut">${a} ${a>1?'series':'serie'} × ${r} reps · ${String(p).replace('.',',')}%</span></span></div><div class="sets">${Array.from({length:a},(_,q)=>{const sk=k+'-'+j+'-'+q;return `<button class="set" data-sset="${sk}" aria-pressed="${!!B.sets[sk]}" style="${B.sets[sk]?'background:#b91c1c;border-color:#b91c1c':''}">${B.sets[sk]?'✓':q+1}</button>`}).join('')}</div></div>`).join('')}
-    <p class="mut" style="margin:6px 0 0">Descansa ${top>=85?'3':'2'} min entre series. ${top>=85?'Si la técnica cae, para y repite la semana.':''}</p>
+    <p class="mut" style="margin:6px 0 0">Descansa ${top>=85?'3':'2'} min entre series. ${SLO(B.lift)?'En halterofilia manda la técnica: si fallas 2 intentos seguidos, baja un 5 % y sigue.':top>=85?'Si la técnica cae, para y repite la semana.':''}</p>
     ${s.test?`<div class="goal" style="background:light-dark(#fee2e2,#3b0a0a)"><b>🏁 Test de 1RM</b><br>Tras las series, sube de poco en poco (${kgf(kr(B.rm*.95))} → ${kgf(kr(B.rm))} → ${kgf(kr(B.rm*1.025))} kg…) con 3 min de descanso, siempre con buena técnica y con alguien que te ayude o con seguros.</div>
       <form id="fST" class="row" style="margin-top:8px"><input id="strm" type="number" inputmode="decimal" step="0.5" min="20" max="500" placeholder="Tu nuevo 1RM (kg)" required><button class="btn" style="background:#b91c1c">Guardar y terminar</button></form>`:
       `<button class="btn" data-sdone="${k}" style="width:100%;margin-top:10px;min-height:48px;background:${dn?'var(--ok)':'#b91c1c'}">${dn?'✓ Hecha (tocar para desmarcar)':'✓ Sesión hecha'}</button>`}
@@ -1189,7 +1196,9 @@ function strCfg(B){
   const ch=(k,v,l)=>`<button class="fc" data-sc="${k}" data-v="${v}" aria-pressed="${String(D[k])===String(v)}">${l}</button>`;
   return `${B&&B.finished?`<section class="card"><h3>🏁 Bloque terminado</h3><p>${esc(SLIFTS.find(x=>x[0]===B.lift)[1])}: de ${kgf(B.rm)} a <b>${kgf(B.result)} kg</b> (${B.result>=B.rm?'+':''}${kgf(B.result-B.rm)} kg). Guardado en Marcas.</p></section>`:''}
   <section class="card"><h3>Nuevo bloque de fuerza</h3><p class="mut" style="margin:4px 0 0">Un plan de varias semanas que sube el % de tu RM poco a poco y termina con un test para ver cuánto has mejorado.</p>
-  <div class="lbl">Ejercicio</div><div class="chips">${SLIFTS.map(([k,n])=>ch('lift',k,n)).join('')}</div>
+  <div class="lbl">Fuerza</div><div class="chips">${SLIFTS.filter(x=>!x[2]).map(([k,n])=>ch('lift',k,n)).join('')}</div>
+  <div class="lbl">Halterofilia</div><div class="chips">${SLIFTS.filter(x=>x[2]).map(([k,n])=>ch('lift',k,n)).join('')}</div>
+  ${SLO(D.lift)?'<p class="mut" style="margin:6px 0 0">En halterofilia el bloque usa series cortas (2–3 reps) para cuidar la técnica, con un día de variante desde colgado si eliges 2 días.</p>':''}
   <div class="lbl">Tu 1RM actual (kg)</div><input id="srm" type="number" inputmode="decimal" step="0.5" min="20" max="500" value="${b?kgf(b.v).replace(',','.'):''}" placeholder="${b?'':'Si no lo sabes, pon el peso que harías 1 vez con buena técnica'}" style="max-width:220px">
   ${b?`<p class="mut" style="margin:4px 0 0">Cogido de Marcas${b.x.r>1?' (estimado)':''}.</p>`:''}
   <div class="lbl">Duración</div><div class="chips">${ch('weeks',4,'4 semanas')}${ch('weeks',6,'6 semanas')}</div>
