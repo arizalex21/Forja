@@ -215,6 +215,13 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 .wbars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%}
 .wbars i{display:block;width:70%;background:#4d7c0f;border-radius:6px 6px 0 0}
 .wbars b{font-size:11px}.wbars span{font-size:12px;color:var(--mut);font-weight:700}
+
+.plate{display:flex;align-items:center;gap:14px;margin:8px 0}.plate svg{width:120px;height:120px;flex:none}
+.leg{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;padding:2px 0}.leg i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.grp{border-top:1px solid var(--line);padding:10px 0 8px}.grp.pri{background:light-dark(#fef9c3,#2a2508);margin:0 -10px;padding:10px;border-radius:12px;border-top:0}
+.grph{display:flex;align-items:center;gap:8px}.grph b{flex:1;font-size:17px}.gi2{font-size:22px}
+.amt{font-family:Anton,Impact,sans-serif;font-size:20px;color:#4d7c0f}
+.opt{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px}
 /* temporizador */
 .timer{position:fixed;inset:0;z-index:50;background:#120e0c;color:#fff;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .timer.on{display:flex}
@@ -264,7 +271,7 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 <div class="rest" id="rest" role="timer"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const VERSION='2026.12.17-8';
+const VERSION='2026.12.17-9';
 const APP_URL='https://arizalex21.github.io/forja/';
 /* c: h=halterofilia, g=gimnásticos, p=pesas (kettlebell, mancuernas, balón), m=cardio
    eq: barra, kb, db, dom (barra de dominadas o anillas), comba, remo, bici, cajon, balon (sin material = [])
@@ -1710,24 +1717,78 @@ function mealView(){
   const p=DB.nut.p,mq=DB.nut.mq=Object.assign(mealDefaults(),DB.nut.mq||{});
   const ch=(k,v,l)=>`<button class="fc" data-mqp="${k}" data-v="${v}" aria-pressed="${String(mq[k])===String(v)}">${l}</button>`;
   if(DB.nut.wk)return `<button class="ghost" data-nwk="0" style="width:100%;margin-top:14px">‹ Volver a «Qué como ahora»</button>`+menuView();
-  return `<section class="card"><h3>¿Qué como?</h3><p class="mut" style="margin:4px 0 0">Contesta y te doy un ejemplo de comida${p.alg.length?' sin tus alergias':''}, con cantidades.</p>
+  return `<section class="card"><h3>¿Qué intento comer?</h3><p class="mut" style="margin:4px 0 0">Contesta y te digo qué grupos de alimentos y cuánto de cada uno${(DB.nut.diary[today()]||[]).length?', teniendo en cuenta lo que has apuntado hoy':''}. Si quieres, luego te doy un plato de ejemplo.</p>
   <div class="lbl">¿Para qué?</div><div class="chips">${MGOAL.map(([k,n])=>ch('goal',k,n)).join('')}</div>
   <div class="lbl">¿Qué comida es?</div><div class="chips">${MSLOT.map(([k,n])=>ch('slot',k,n)).join('')}</div>
   <div class="lbl">¿Has entrenado hoy?</div><div class="chips">${MTR.map(([k,n])=>ch('tr',k,n)).join('')}</div>
   <div class="lbl">¿Cómo has comido hoy hasta ahora?</div><div class="chips">${MATE.map(([k,n])=>ch('ate',k,n)).join('')}</div>
   <div class="lbl">¿Dónde vas a comer?</div><div class="chips">${MWHERE.map(([k,n])=>ch('where',k,n)).join('')}</div>
   <div class="lbl">Tiempo para cocinar</div><div class="chips">${MTIME.map(([k,n])=>ch('tm',k,n)).join('')}</div>
-  <button class="btn go" data-mmeal style="background:#4d7c0f">🍽 Dame un ejemplo</button></section>
+  <button class="btn go" data-mmeal style="background:#4d7c0f">🥗 ¿Qué intento comer?</button></section>
   <div id="mout">${DB.nut.mres?mealResult():''}</div>
   <button class="ghost" data-nwk="1" style="width:100%;margin-top:14px">📅 Prefiero un menú para toda la semana</button>`;
 }
+/* guía de grupos de alimentos para la próxima comida */
+const GRP={
+prot:{n:'Proteína',i:'🍗',c:'#b45309',u:'palma',o:[['Pollo o pavo',[],'carne'],['Ternera magra',[],'carne'],['Pescado blanco o azul',['pescado'],'pescado'],['Atún o sardinas en lata',['pescado'],'pescado'],['Gambas o marisco',['marisco'],'pescado'],['Huevos',['huevo'],'',1],['Tofu o tempeh',['soja']],['Legumbre: lentejas, garbanzos, alubias',[]],['Yogur griego o queso batido',['lactosa'],'',1],['Queso fresco',['lactosa'],'',1],['Seitán',['gluten']]],why:'Repara y construye músculo y sacia.'},
+carb:{n:'Carbohidrato',i:'🍚',c:'#d97706',u:'puño',o:[['Arroz o arroz integral',[]],['Patata o boniato',[]],['Pasta integral',['gluten']],['Pan integral',['gluten']],['Quinoa',[]],['Avena',['gluten']],['Legumbre (cuenta también como proteína)',[]],['Tortitas de arroz o maíz',[]],['Cuscús',['gluten']]],why:'Es la gasolina del entreno.'},
+veg:{n:'Verdura',i:'🥦',c:'#16a34a',u:'puño',o:[['Ensalada variada',[]],['Verduras al horno o salteadas',[]],['Crema de verduras',[]],['Brócoli, judías verdes o espinacas',[]],['Tomate, pimiento o pepino',[]],['Verdura congelada (vale igual)',[]]],why:'Vitaminas, fibra y volumen en el plato.'},
+fruit:{n:'Fruta',i:'🍎',c:'#dc2626',u:'pieza',o:[['Plátano',[]],['Manzana o pera',[]],['Naranja o mandarinas',[]],['Frutos rojos',[]],['Kiwi',[]],['Fruta de temporada',[]]],why:'Vitaminas y carbohidrato fácil.'},
+fat:{n:'Grasa saludable',i:'🫒',c:'#65a30d',u:'pulgar',o:[['Aceite de oliva virgen extra',[]],['Aguacate',[]],['Frutos secos',['frutos secos']],['Crema de cacahuete',['cacahuete']],['Semillas: chía, lino o sésamo',['sesamo']]],why:'Necesaria para las hormonas y para saciar; en poca cantidad.'}
+};
+const UNITS={palma:['palma','palmas'],puño:['puño','puños'],pieza:['pieza','piezas'],pulgar:['pulgar','pulgares']};
+const GHELP={prot:'Una palma ≈ 100–120 g de carne o pescado, 2 huevos, 1 bol de yogur o 1 plato pequeño de legumbre.',carb:'Un puño ≈ lo que cabe en tu puño cerrado de arroz, pasta o patata ya cocinados, o 1–2 rebanadas de pan.',veg:'Un puño ≈ lo que cabe en tu puño de verdura, cruda o cocinada. Sin límite si tienes hambre.',fruit:'',fat:'Un pulgar ≈ 1 cucharada de aceite, un cuarto de aguacate o un puñadito de frutos secos.'};
+function grpOpts(k,p,n){
+  const L=GRP[k].o.filter(([t,al,ty,nv])=>!al.some(a=>p.alg.includes(a))&&!((p.diet==='veg'||p.diet==='vegan')&&(ty==='carne'||ty==='pescado'))&&!(p.diet==='vegan'&&nv));
+  return L.slice(0,n||5).map(x=>x[0]);
+}
+const halfs=n=>{const w=Math.floor(n),r=n-w;return (w?w:'')+(r>=.5?'½':'')||'½'};
+function mealGuide(mq){
+  const p=DB.nut.p,main=mq.slot==='comida'||mq.slot==='cena',des=mq.slot==='des',snk=!main&&!des;
+  const S=(DB.nut.diary[today()]||[]).length?dayScore(today()):null;
+  let g={};
+  if(main)g={prot:1.5,carb:1.5,veg:2,fat:1};
+  else if(des)g={prot:1,carb:1.5,fruit:1,fat:1};
+  else g={prot:.5,carb:.5,fruit:1};
+  const why=[];
+  if(mq.goal==='cut'){g.carb=Math.max(.5,g.carb-.5);if(main){g.veg=2.5;g.prot=2}why.push('Para definir: más verdura y proteína para saciarte, y el carbohidrato justo.')}
+  if(mq.goal==='gain'){g.carb+=.5;g.prot+=.5;if(main)g.fat=1.5;why.push('Para ganar masa: un poco más de todo, sobre todo proteína y carbohidrato.')}
+  if(mq.goal==='perf'){g.carb+=.5;why.push('Para rendir: el carbohidrato manda, sobre todo cerca del entreno.')}
+  if(mq.tr==='just'){g.carb+=.5;g.prot=Math.max(g.prot,main?1.5:1);why.push('Acabas de entrenar: proteína para el músculo y carbohidrato para recargar.')}
+  if(mq.tr==='later'){if(g.fat)g.fat=.5;if(g.veg)g.veg=1;g.carb=Math.max(g.carb,1);why.push('Entrenas después: poca grasa y poca fibra para digerir bien; carbohidrato para tener energía.')}
+  if(mq.tr==='no'&&mq.goal==='cut'&&main)g.carb=.5;
+  const ate=S?(S.meals<=1&&new Date().getHours()>=14?'little':mq.ate):mq.ate;
+  if(ate==='little'){g.prot+=.5;g.carb+=.5;why.push('Hoy has comido poco: no te quedes corto en esta comida.')}
+  if(ate==='lot'){g.carb=Math.max(.5,g.carb-.5);if(g.fat)g.fat=Math.min(g.fat,.5);why.push('Hoy ya has comido bastante: esta, más ligera, con verdura y proteína.')}
+  const pri=[];
+  if(S&&S.fv<3){if(main)g.veg=Math.max(g.veg||0,2.5);if(!main)g.fruit=Math.max(g.fruit||0,1);if(main&&!g.fruit)g.fruit=1;pri.push('veg','fruit');why.unshift(`Según lo que has apuntado hoy, vas corto de fruta y verdura (${String(S.fv).replace('.',',')} de 5): dales prioridad.`)}
+  if(S&&S.prot<2){pri.push('prot');why.unshift('Hoy llevas poca proteína: que no falte en esta comida.')}
+  if(S&&S.junkN)why.push('Hoy ya hubo algo de fritos o dulces: esta comida, sencilla y casera.');
+  const order=['veg','prot','carb','fruit','fat'].filter(k=>g[k]);
+  // plato
+  const tot=order.reduce((a,k)=>a+g[k]*(k==='fat'?.4:1),0);let acc=0;
+  const R=42,C=2*Math.PI*R;
+  const segs=order.map(k=>{const v=g[k]*(k==='fat'?.4:1)/tot,len=v*C,o=acc;acc+=len;return `<circle r="${R}" cx="60" cy="60" fill="none" stroke="${GRP[k].c}" stroke-width="30" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-o).toFixed(2)}" transform="rotate(-90 60 60)"/>`}).join('');
+  const sl=(MSLOT.find(x=>x[0]===mq.slot)||[])[1];
+  return `<section class="card" style="border:2px solid #4d7c0f"><div class="wodh"><h3 style="font-size:26px">Intenta que tu ${sl.toLowerCase()} tenga…</h3></div>
+  <div class="plate"><svg viewBox="0 0 120 120" role="img" aria-label="Reparto del plato">${segs}<circle cx="60" cy="60" r="26" fill="var(--card)"/></svg><div>${order.map(k=>`<span class="leg"><i style="background:${GRP[k].c}"></i>${GRP[k].n}</span>`).join('')}</div></div>
+  ${main?`<p class="mut" style="margin:0 0 6px">${g.veg>=2?'Medio plato o más de verdura, ':'Un tercio de verdura, '}un cuarto de proteína y el resto de carbohidrato.</p>`:''}
+  ${order.map(k=>{const G=GRP[k],u=UNITS[G.u],n=g[k];return `<div class="grp${pri.includes(k)?' pri':''}"><div class="grph"><span class="gi2">${G.i}</span><b>${G.n}</b><span class="amt">${halfs(n)} ${n>1?u[1]:u[0]}</span></div>
+    <p class="mut" style="margin:2px 0 4px">${esc(G.why)} ${esc(GHELP[k])}</p>
+    <div class="chips">${grpOpts(k,p,k==='veg'||k==='fruit'?6:5).map(o=>`<span class="opt">${esc(o)}</span>`).join('')}</div></div>`}).join('')}
+  <div class="safe" style="background:light-dark(#ecfccb,#1a2e05)"><b>Por qué:</b><ul style="margin:4px 0 0;padding-inline-start:18px">${why.map(w=>`<li>${esc(w)}</li>`).join('')||'<li>Es un plato equilibrado para tu día.</li>'}</ul></div>
+  <p class="mut" style="margin:8px 0 0">Las medidas son con tu mano: se adaptan solas a tu tamaño.</p>
+  <button class="ghost" data-mex style="width:100%;margin-top:10px">🍽 Dame un ejemplo de plato con esto</button></section>`;
+}
+
 function mealResult(){
   const R=DB.nut.mres,mq=DB.nut.mq,p=DB.nut.p;
   if(R.out){const o=eatOut(mq);return `<section class="card"><div class="wodh"><h3 style="font-size:26px">${o.t}</h3><span class="fmt" style="background:#4d7c0f">${(MSLOT.find(x=>x[0]===mq.slot)||[])[1].toUpperCase()}</span></div><ul class="tips">${o.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${mealWhy(mq,null).map(x=>`<p class="mut" style="margin:6px 0 0">${esc(x)}</p>`).join('')}${p.alg.length?`<p class="safe">Avisa al camarero de tu alergia: ${esc(p.alg.map(a=>ALG.find(x=>x[0]===a)[1].toLowerCase()).join(', '))}.</p>`:''}</section>`}
-  const d=DISHI[R.id];if(!d)return `<section class="card"><p>No encuentro un plato con esas condiciones. Prueba con más tiempo para cocinar o revisa tus alergias.</p></section>`;
+  const GD=R.guide?mealGuide(mq):'';if(R.guide&&!R.id)return GD;
+  const d=DISHI[R.id];if(!d)return GD+`<section class="card"><p>No encuentro un plato con esas condiciones. Prueba con más tiempo para cocinar o revisa tus alergias.</p></section>`;
   const tg=mealTarget(mq),f=Math.min(1.5,Math.max(.6,Math.round(tg/dishK(d)*20)/20)),k=Math.round(dishK(d)*f/10)*10,pr=Math.round(dishP(d)*f);
   const miss=R.miss||[],alts=R.alts;
-  return `<section class="card wod" style="border-color:#4d7c0f"><div class="wodh"><h3 style="font-size:28px">${esc(d.n)}</h3><span class="fmt" style="background:#4d7c0f">${(MSLOT.find(x=>x[0]===mq.slot)||[])[1].toUpperCase()}</span></div>
+  return GD+`<section class="card wod" id="mdish" style="border-color:#4d7c0f"><div class="wodh"><h3 style="font-size:28px">${esc(d.n)}</h3><span class="fmt" style="background:#4d7c0f">${(MSLOT.find(x=>x[0]===mq.slot)||[])[1].toUpperCase()}</span></div>
   <p class="mut" style="margin:6px 0 0">≈ ${k} kcal · ${pr} g de proteína · ${DTIME[d.id]||5} min</p>
   <ul>${d.i.map(([id,g])=>`<li>${esc(qtyTxt(id,g*f))}</li>`).join('')}</ul><p style="margin:4px 0 8px">${esc(d.h)}</p>
   ${mealWhy(mq,d).map(x=>`<p class="mut" style="margin:4px 0 0">• ${esc(x)}</p>`).join('')}
@@ -1805,11 +1866,12 @@ document.addEventListener('click',async ev=>{
   if(d.qgo!==undefined){const q=DB.nut.q;q.time=$('#qt').value||q.time;const ql=$('#qlast');if(ql)q.lt=ql.value||q.lt;const qx=$('#qtxt');q.txt=qx?qx.value.trim():'';if(q.txt&&q.last==='none'){toast('Pon a qué hora lo has comido');q.last='normal';$$('[data-qp="last"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='normal'));const el=$('#qlt');if(el)el.hidden=false;save();return}if(!q.goals.length){toast('Elige qué buscas');return}q.show=1;save();$('#qout').innerHTML=quickPlan();setTimeout(()=>{const el=$('#qout');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
   if(d.qshare!==undefined){const txt=[...$$('.tli')].map(el=>el.innerText.replace(/\n+/g,'\n')).join('\n\n');shareText('⚡ Mi plan para entrenar a las '+DB.nut.q.time+' (Forja)\n\n'+txt);return}
   if(d.mqp){const mq=DB.nut.mq;mq[d.mqp]=d.mqp==='tm'?+d.v:d.v;save();$$(`[data-mqp="${d.mqp}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.v));return}
-  if(d.mmeal!==undefined||d.mother!==undefined){const mq=DB.nut.mq;if(mq.where==='out'){DB.nut.mres={out:1}}else{const prev=DB.nut.mres&&DB.nut.mres.id,seen=(d.mother!==undefined&&DB.nut.mres&&DB.nut.mres.seen)||[];const P=mealPool(mq);const c=P.filter(x=>x.id!==prev&&!seen.includes(x.id));const pick=(d.mother!==undefined?pickOne((c.length?c:P).slice(0,4)):(P[0]))||null;DB.nut.mres={id:pick&&pick.id,seen:[...seen,prev].filter(Boolean).slice(-6)}}save();$('#mout').innerHTML=mealResult();setTimeout(()=>{const el=$('#mout');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
+  if(d.mmeal!==undefined){const mq=DB.nut.mq;DB.nut.mres=mq.where==='out'?{out:1}:{guide:1};save();$('#mout').innerHTML=mealResult();setTimeout(()=>{const el=$('#mout');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
+  if(d.mex!==undefined||d.mother!==undefined){const mq=DB.nut.mq;if(mq.where==='out'){DB.nut.mres={out:1}}else{const prev=DB.nut.mres&&DB.nut.mres.id,seen=(d.mother!==undefined&&DB.nut.mres&&DB.nut.mres.seen)||[];const P=mealPool(mq);const c=P.filter(x=>x.id!==prev&&!seen.includes(x.id));const pick=(d.mother!==undefined||prev?pickOne((c.length?c:P).slice(0,4)):(P[0]))||null;DB.nut.mres={guide:1,id:pick&&pick.id,seen:[...seen,prev].filter(Boolean).slice(-6)}}save();$('#mout').innerHTML=mealResult();setTimeout(()=>{const el=$('#mdish')||$('#mout');el&&el.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
   if(d.mmiss!==undefined){const R0=DB.nut.mres;R0.showMiss=!R0.showMiss;R0.miss=R0.miss||[];save();$('#mout').innerHTML=mealResult();return}
   if(d.mx){const m=DB.nut.mres.miss,i=m.indexOf(d.mx);i>=0?m.splice(i,1):m.push(d.mx);b.setAttribute('aria-pressed',i<0);save();return}
   if(d.malt!==undefined){const R0=DB.nut.mres;if(!R0.miss.length){toast('Marca lo que te falta');return}R0.alts=shuffle(mealPool(DB.nut.mq,R0.miss).filter(x=>x.id!==R0.id).slice(0,6)).slice(0,3).map(x=>x.id);R0.showMiss=0;save();$('#mout').innerHTML=mealResult();setTimeout(()=>{const c=$$('#mout .card')[1];c&&c.scrollIntoView({behavior:'smooth',block:'start'})},50);return}
-  if(d.mpick){DB.nut.mres={id:d.mpick,seen:[]};save();$('#mout').innerHTML=mealResult();$('#mout').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(d.mpick){DB.nut.mres={guide:1,id:d.mpick,seen:[]};save();$('#mout').innerHTML=mealResult();const el=$('#mdish');el&&el.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(d.nwk){DB.nut.wk=d.nwk==='1'?1:0;save();render();scrollTo(0,0);return}
   if(d.nt){if(d.nt==='perfil')nd=null;ntab=d.nt;render();scrollTo(0,0);return}
   if(d.np){nd[d.np]=['wd','meals'].includes(d.np)?+d.v:d.v;$$(`[data-np="${d.np}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.v));if(d.np==='sex'){nd.age=$('#na').value;nd.h=$('#nh').value;nd.kg=$('#nk').value;render()}return}
