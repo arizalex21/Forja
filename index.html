@@ -231,6 +231,8 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 .bc2{background:linear-gradient(135deg,#172554,#2563eb 55%,#a5b4fc)}
 .kpis3.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis3.k4 b{color:#1d4ed8;font-size:28px}
 .lnk{min-height:0;padding:0;color:var(--acc);text-decoration:underline;font-weight:700}
+.bv{background:linear-gradient(135deg,#1f2937,#475569 60%,#94a3b8)}
+.by{background:linear-gradient(135deg,#713f12,#ca8a04 60%,#fde047)}
 /* temporizador */
 .timer{position:fixed;inset:0;z-index:50;background:#120e0c;color:#fff;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .timer.on{display:flex}
@@ -270,9 +272,8 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 <main class="wrap" id="app"></main>
 <footer id="foot"></footer>
 <nav class="nav" aria-label="Secciones"><div>
-  <button data-tab="wod"><span>🔥</span>Entrenar</button>
-  <button data-tab="moves"><span>📚</span>Movimientos</button>
-  <button data-tab="marks"><span>🏆</span>Marcas</button>
+  <button data-tab="wod"><span>🏠</span>Inicio</button>
+  <button data-tab="mob"><span>🧘</span>Movilidad</button>
 </div></nav>
 <div class="sheetbg" id="sheetbg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="timer" id="timer" role="dialog" aria-modal="true" aria-label="Temporizador"></div>
@@ -280,7 +281,7 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 <div class="rest" id="rest" role="timer"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const VERSION='2026.12.17-12';
+const VERSION='2026.12.17-13';
 const APP_URL='https://arizalex21.github.io/Forja/';
 /* c: h=halterofilia, g=gimnásticos, p=pesas (kettlebell, mancuernas, balón), m=cardio
    eq: barra, kb, db, dom (barra de dominadas o anillas), comba, remo, bici, cajon, balon (sin material = [])
@@ -1101,13 +1102,14 @@ function drawTimer(){
 
 /* ---------- bloques de inicio ---------- */
 let sec='home';
-const SECN={cf:'CROSSFIT',bike:'CICLISMO',bplan:'SALIDA EN BICI',bdat:'MIS DATOS',wod:'WOD',mob:'MOVILIDAD',gym:'GIMNÁSTICOS',nut:'NUTRICIÓN'};
-const PARENT={wod:'cf',mob:'cf',gym:'cf',nut:'cf',cf:'home',bike:'home',bplan:'bike',bdat:'bike'};
+const SECN={moves:'MOVIMIENTOS',marks:'MARCAS',cf:'CROSSFIT',bike:'CICLISMO',bplan:'SALIDA EN BICI',bdat:'MIS DATOS',wod:'WOD',mob:'MOVILIDAD',gym:'GIMNÁSTICOS',nut:'NUTRICIÓN'};
+const PARENT={moves:'cf',marks:'cf',wod:'cf',mob:'cf',gym:'cf',nut:'cf',cf:'home',bike:'home',bplan:'bike',bdat:'bike'};
 function homeView(){
   const lv=SK.filter(s=>DB.gym[s.id]!=null).map(s=>`<span class="mini">${s.i} ${esc(s.n)} · ${DB.gym[s.id]+1}/${s.st.length}</span>`).join('');
   return `<div class="blocks">
   <button class="block bw" data-sec="wod"><span class="bi">🔥</span><span class="bt"><b>WOD</b><span>El entreno del día o tu programación de la semana.</span>${DB.cur?`<span class="mini">Último: ${esc(DB.cur.name)} · ${FMTL[DB.cur.fmt]} ${DB.cur.dur}′</span>`:''}</span><span class="ba">›</span></button>
-  <button class="block bm" data-sec="mob"><span class="bi">🧘</span><span class="bt"><b>Movilidad</b><span>Sesiones guiadas según tu objetivo, test de movilidad y calendario.</span>${streak('mob')?`<span class="mini">🔥 ${streak('mob')} ${streak('mob')===1?'día':'días'} seguidos</span>`:''}</span><span class="ba">›</span></button>
+  <button class="block bv" data-sec="moves"><span class="bi">📚</span><span class="bt"><b>Movimientos</b><span>Técnica de cada ejercicio: claves, errores y cómo escalarlo.</span></span><span class="ba">›</span></button>
+  <button class="block by" data-sec="marks"><span class="bi">🏆</span><span class="bt"><b>Marcas</b><span>Tus RM, benchmarks como Fran o Murph y el historial de WODs.</span></span><span class="ba">›</span></button>
   <button class="block bg" data-sec="gym"><span class="bi">🤸</span><span class="bt"><b>Gimnásticos</b><span>Progresiones paso a paso: dominadas, pino, dobles, muscle-up…</span>${lv?`<span class="minis">${lv}</span>`:''}</span><span class="ba">›</span></button>
   <button class="block bn" data-sec="nut"><span class="bi">🥗</span><span class="bt"><b>Nutrición</b><span>Nota diaria de lo que comes, agua y qué comer para entrenar.</span>${DB.nut.p&&(DB.nut.diary[today()]||[]).length?`<span class="mini">Hoy: ${dayScore(today()).tot.toLocaleString('es-ES')}/10 · 💧 ${((DB.nut.water[today()]||0)*.25).toLocaleString('es-ES')} L</span>`:''}</span><span class="ba">›</span></button>
   </div>`;
@@ -1117,7 +1119,7 @@ function homeView(){
 function rootView(){
   const lv=DB.bike&&DB.bike.show?`<span class="mini">Última salida: ${DB.bike.km} km · ${BTYPE.find(x=>x[0]===DB.bike.type)[1].toLowerCase()}</span>`:'';
   return `${standaloneTip()}<div class="blocks">
-  <button class="block big bw" data-sec="cf"><span class="bi">🏋️</span><span class="bt"><b>CrossFit</b><span>WOD, movilidad, gimnásticos y nutrición.</span>${DB.cur?`<span class="mini">Último WOD: ${esc(DB.cur.name)}</span>`:''}</span><span class="ba">›</span></button>
+  <button class="block big bw" data-sec="cf"><span class="bi">🏋️</span><span class="bt"><b>CrossFit</b><span>WOD, gimnásticos, movimientos, marcas y nutrición.</span>${DB.cur?`<span class="mini">Último WOD: ${esc(DB.cur.name)}</span>`:''}</span><span class="ba">›</span></button>
   <button class="block big bc" data-sec="bike"><span class="bi">🚴</span><span class="bt"><b>Ciclismo</b><span>Qué comer y beber según los km y la ruta, y qué llevar en la bici.</span>${lv}</span><span class="ba">›</span></button>
   </div>`;
 }
@@ -1986,13 +1988,13 @@ let taps=0,tapT=0;
 function header(){
   const share=`<button class="rbtn" data-shareapp aria-label="Compartir la app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button><button class="rbtn" data-intro aria-label="Cómo funciona">?</button>`;
   if(tab==='wod'&&sec!=='home'){$('#top').innerHTML=`<div class="bar"><button class="back" data-back aria-label="Volver">‹</button><h2>${sec==='gym'&&gsk?esc(SK.find(x=>x.id===gsk).n.toUpperCase()):SECN[sec]}</h2><div style="display:flex;gap:8px">${share}</div></div>`;return}
-  if(tab==='wod')$('#top').innerHTML=`<div class="hero">${SCENE}<div class="htx"><h1 id="title">MOTUS</h1><p>CrossFit y ciclismo: entrenos, técnica, nutrición y tus marcas.</p></div></div><div class="topbtns">${share}</div>`;
-  else $('#top').innerHTML=`<div class="bar"><h2>${tab==='moves'?'MOVIMIENTOS':'MARCAS'}</h2><div style="display:flex;gap:8px">${share}</div></div>`;
+  if(tab==='wod')$('#top').innerHTML=`<div class="hero">${SCENE}<div class="htx"><h1 id="title">MOTUS</h1><p>CrossFit, ciclismo y movilidad: entrenos, técnica, nutrición y tus marcas.</p></div></div><div class="topbtns">${share}</div>`;
+  else $('#top').innerHTML=`<div class="bar"><h2>MOVILIDAD</h2><div style="display:flex;gap:8px">${share}</div></div>`;
 }
 function render(){
   header();
   $$('.nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('#app').innerHTML=tab==='wod'?(sec==='home'?rootView():sec==='cf'?homeView():sec==='bike'?bikeHome():sec==='bplan'?bikeView():sec==='bdat'?profileForm(!DB.nut.p,1):sec==='wod'?wodView():sec==='mob'?mobView():sec==='nut'?nutView():gymView()):tab==='moves'?movesView():marksView();
+  $('#app').innerHTML=tab==='wod'?(sec==='home'?rootView():sec==='cf'?homeView():sec==='bike'?bikeHome():sec==='bplan'?bikeView():sec==='bdat'?profileForm(!DB.nut.p,1):sec==='wod'?wodView():sec==='moves'?movesView():sec==='marks'?marksView():sec==='nut'?nutView():gymView()):mobView();
   $('#foot').innerHTML=`Motus · v${VERSION}<br>Pesos y escalados orientativos. Entrena con cabeza.`;
 }
 function curDay(){const W=DB.week;if(!W)return null;const t=today(),sel=wsel||(W.days.find(x=>x.d===t)?t:W.days[0].d);return W.days.find(x=>x.d===sel)}
@@ -2018,6 +2020,7 @@ document.addEventListener('click',async ev=>{
   if(ev.target.id==='sheetbg'){closeSheet();return}
   if(!b)return;const d=b.dataset;
   if(d.tab){setTab(d.tab);return}
+  if(d.sec==='mob'){setTab('mob');return}
   if(d.sec){if(d.bt)btab=d.bt;if(d.sec==='bdat')nd=null;go(d.sec);return}
   if(d.bt){btab=d.bt;render();return}
   if(d.bp){const B=DB.bike;B[d.bp]=d.v;if(d.bp==='last'){const el=$('#blt');if(el)el.hidden=d.v==='none'}save();$$(`[data-bp="${d.bp}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.v));return}
@@ -2190,7 +2193,7 @@ document.addEventListener('submit',ev=>{
   if(f.id==='fS'){
     const w=DB.cur,t=w.fmt==='fortime'?'time':w.fmt==='amrap'?'amrap':'free',sc=readScore(t);if(!sc)return;
     DB.log.unshift({id:rid(),w:{...w},s:sc.s,rx,n:$('#sn').value.trim(),d:today(),at:Date.now()});DB.log=DB.log.slice(0,300);mark('wod');if(DB.week){const dd=DB.week.days.find(x=>x.w&&x.w.at===w.at);if(dd)dd.done=1}save();closeSheet();toast('Guardado en el historial 💪');if(tab==='wod'&&wtab==='week')render();
-    if(tab==='marks')render();return;
+    if(sec==='marks')render();return;
   }
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(sheetOpen)closeSheet()}});
