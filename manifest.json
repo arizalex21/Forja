@@ -1,0 +1,25 @@
+{
+ "name": "Forja",
+ "short_name": "Forja",
+ "description": "Entrenos de CrossFit, técnica y marcas",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#16110f",
+ "theme_color": "#16110f",
+ "icons": [
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
