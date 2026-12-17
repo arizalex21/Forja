@@ -208,6 +208,13 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 .sit{background:light-dark(#ecfccb,#1a2e05);border-radius:12px;padding:10px 12px;margin:8px 0 0;font-weight:500}
 .missb{background:var(--bg);border-radius:14px;padding:12px;margin-top:12px}
 .tlb{flex:1}.tlb b{display:block;font-size:17px;line-height:1.3}.tlb ul{margin:4px 0;padding-inline-start:18px}.tlb p{margin:2px 0 0}
+
+.score{display:flex;align-items:baseline;gap:4px;margin:6px 0 8px}.score b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:64px;line-height:1;color:#4d7c0f}.score span{font-size:22px;color:var(--mut);font-weight:700}
+.tips.good li::marker{content:"✓  ";color:#16a34a}
+.wbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:130px;margin-top:10px}
+.wbars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%}
+.wbars i{display:block;width:70%;background:#4d7c0f;border-radius:6px 6px 0 0}
+.wbars b{font-size:11px}.wbars span{font-size:12px;color:var(--mut);font-weight:700}
 /* temporizador */
 .timer{position:fixed;inset:0;z-index:50;background:#120e0c;color:#fff;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .timer.on{display:flex}
@@ -257,7 +264,7 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 <div class="rest" id="rest" role="timer"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const VERSION='2026.12.17-7';
+const VERSION='2026.12.17-8';
 const APP_URL='https://arizalex21.github.io/forja/';
 /* c: h=halterofilia, g=gimnásticos, p=pesas (kettlebell, mancuernas, balón), m=cardio
    eq: barra, kb, db, dom (barra de dominadas o anillas), comba, remo, bici, cajon, balon (sin material = [])
@@ -747,7 +754,7 @@ const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 const KEY='forja_v1';
 let DB={prefs:{dur:15,fmt:'auto',lvl:2,sex:'a',eq:['barra','kb','db','dom','comba','cajon','balon']},cur:null,rm:{},bench:{},log:[],custom:[],mprefs:{dur:10,mom:'antes',z:['cadera','hombros'],foc:'general',eq:['pica','goma','rodillo','barra','cajon']},mcur:null,gym:{},gs:{},gdone:{},act:{},mtests:[],week:null,nut:{p:null,menu:null,w:[],water:{}}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')DB=Object.assign(DB,s)}catch(e){}
-['gym','gs','gdone','act'].forEach(k=>{if(!DB[k])DB[k]={}});if(!Array.isArray(DB.mtests))DB.mtests=[];DB.nut=Object.assign({p:null,menu:null,w:[],water:{}},DB.nut||{});DB.mprefs=Object.assign({dur:10,mom:'antes',z:['cadera','hombros'],foc:'general',eq:['pica','goma','rodillo','barra','cajon']},DB.mprefs||{});
+['gym','gs','gdone','act'].forEach(k=>{if(!DB[k])DB[k]={}});if(!Array.isArray(DB.mtests))DB.mtests=[];DB.nut=Object.assign({p:null,menu:null,w:[],water:{},diary:{}},DB.nut||{});if(!DB.nut.diary)DB.nut.diary={};DB.mprefs=Object.assign({dur:10,mom:'antes',z:['cadera','hombros'],foc:'general',eq:['pica','goma','rodillo','barra','cajon']},DB.mprefs||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('No se pudo guardar en el móvil')}};
 
 const EQ=[['barra','Barra'],['kb','Kettlebell'],['db','Mancuernas'],['dom','Barra de dominadas'],['comba','Comba'],['cajon','Cajón'],['balon','Balón'],['remo','Remo'],['bici','Bici']];
@@ -859,6 +866,7 @@ function wodCard(){
     <p class="wdesc">${esc(w.desc)}</p>
     <div>${w.items.map((x,i)=>{const m=MV[x.id];return `<button class="mv" data-mv="${m.id}">${qtyHtml(w,x,i)}<span class="nm"><b>${esc(m.n)}</b>${x.wt?`<span class="wt">${esc(x.wt)}</span>`:''}</span><span class="i">ⓘ</span></button>`}).join('')}</div>
     <p class="mut" style="margin:6px 0 0">Nivel ${LVN[w.lvl].toLowerCase()} · toca un ejercicio para ver la técnica y cómo escalarlo.</p>
+    ${wodTips(w)}
     ${warmup(w)}
     <div class="acts"><button class="btn" data-timer>⏱ Empezar con temporizador</button><button class="ghost" data-gen>🔄 Otro</button><button class="ghost" data-score>📝 Resultado</button><button class="ghost" data-sharewod style="grid-column:1/-1">↗ Compartir el WOD</button></div>
   </section>`;
@@ -1084,7 +1092,7 @@ function homeView(){
   <button class="block bw" data-sec="wod"><span class="bi">🔥</span><span class="bt"><b>WOD</b><span>El entreno del día o tu programación de la semana.</span>${DB.cur?`<span class="mini">Último: ${esc(DB.cur.name)} · ${FMTL[DB.cur.fmt]} ${DB.cur.dur}′</span>`:''}</span><span class="ba">›</span></button>
   <button class="block bm" data-sec="mob"><span class="bi">🧘</span><span class="bt"><b>Movilidad</b><span>Sesiones guiadas según tu objetivo, test de movilidad y calendario.</span>${streak('mob')?`<span class="mini">🔥 ${streak('mob')} ${streak('mob')===1?'día':'días'} seguidos</span>`:''}</span><span class="ba">›</span></button>
   <button class="block bg" data-sec="gym"><span class="bi">🤸</span><span class="bt"><b>Gimnásticos</b><span>Progresiones paso a paso: dominadas, pino, dobles, muscle-up…</span>${lv?`<span class="minis">${lv}</span>`:''}</span><span class="ba">›</span></button>
-  <button class="block bn" data-sec="nut"><span class="bi">🥗</span><span class="bt"><b>Nutrición</b><span>Qué comer para entrenar y ejemplos de comidas sin tus alergias.</span></span><span class="ba">›</span></button>
+  <button class="block bn" data-sec="nut"><span class="bi">🥗</span><span class="bt"><b>Nutrición</b><span>Nota diaria de lo que comes, agua, qué comer para entrenar y menús.</span>${DB.nut.p&&(DB.nut.diary[today()]||[]).length?`<span class="mini">Hoy: ${dayScore(today()).tot.toLocaleString('es-ES')}/10 · 💧 ${((DB.nut.water[today()]||0)*.25).toLocaleString('es-ES')} L</span>`:''}</span><span class="ba">›</span></button>
   </div>`;
 }
 
@@ -1235,7 +1243,7 @@ function weekView(){
     const s=day.str,w=day.w;
     body=`<section class="card"><div class="wodh"><h3>${DOWN[i]}</h3>${day.done?'<span class="fmt" style="background:var(--ok)">HECHO ✓</span>':''}</div>
     <div class="blk"><span class="tag">${s.t}</span><b>${esc(s.n)}</b><p style="margin:2px 0 0">${esc(s.sub)}</p>${s.rest?`<p class="mut" style="margin:0">${s.rest}</p>`:''}${s.skill?`<button class="ghost" data-gosk="${s.skill}" style="margin-top:8px;width:100%">🤸 Abrir ${esc(s.n)}</button>`:''}</div>
-    ${w?`<div class="blk"><span class="tag">WOD</span><b>${esc(w.name)} · ${FMTL[w.fmt]} ${w.dur}′</b><p style="margin:2px 0 4px">${esc(w.desc)}</p>${wodItems(w)}</div>
+    ${w?`<div class="blk"><span class="tag">WOD</span><b>${esc(w.name)} · ${FMTL[w.fmt]} ${w.dur}′</b><p style="margin:2px 0 4px">${esc(w.desc)}</p>${wodItems(w)}${wodTips(w)}</div>
     <div class="acts"><button class="btn" data-wtimer>⏱ Empezar el WOD</button><button class="ghost" data-wscore>📝 Resultado</button><button class="ghost" data-wdone>${day.done?'↺ Desmarcar':'✓ Hecho'}</button><button class="ghost" data-wre style="grid-column:1/-1">🔄 Cambiar el WOD de este día</button></div>`:''}</section>`;
   }
   return strip+body+cfg;
@@ -1297,7 +1305,7 @@ function drawRest(){
 }
 
 /* ---------- nutrición ---------- */
-let ntab='quick',nd=null,nmday=null;
+let ntab='hoy',nd=null,nmday=null;
 const GOALS=[['lose','Perder grasa'],['keep','Mantenerme'],['gain','Ganar músculo'],['perf','Rendir más']];
 const WORKS=[['sit','Sentado (oficina, coche)'],['stand','De pie (comercio, aula…)'],['phys','Físico (obra, almacén…)'],['shift','A turnos']];
 const EATS=[['home','En casa'],['tupper','Táper en el trabajo'],['rest','Fuera o menú del día']];
@@ -1409,13 +1417,13 @@ function nutTips(p,r){
 function nutView(){
   const p=DB.nut.p;
   if(!p||ntab==='perfil')return profileForm(!p);
-  const tabs=`<div class="tabs" role="tablist">${[['quick','Entreno'],['menu','Menú'],['perfil','Mis datos']].map(([k,n])=>`<button role="tab" data-nt="${k}" aria-selected="${ntab===k}">${n}</button>`).join('')}</div>`;
-  return tabs+(ntab==='menu'?mealView():quickView());
+  const tabs=`<div class="tabs" role="tablist">${[['hoy','Hoy'],['quick','Entreno'],['menu','Menú'],['perfil','Datos']].map(([k,n])=>`<button role="tab" data-nt="${k}" aria-selected="${ntab===k}">${n}</button>`).join('')}</div>`;
+  return tabs+(ntab==='menu'?mealView():ntab==='quick'?quickView():hoyView());
 }
 function profileForm(first){
   const p=nd||(nd=JSON.parse(JSON.stringify(DB.nut.p||{age:'',sex:DB.prefs.sex==='f'?'f':DB.prefs.sex==='m'?'m':'',h:'',kg:'',goal:'keep',work:'sit',eat:'home',tt:'after',wd:DB.prefs.wd||4,meals:4,alg:[],diet:'omni',preg:0,med:0})));
   const ch=(k,v,l)=>`<button type="button" class="fc" data-np="${k}" data-v="${v}" aria-pressed="${String(p[k])===String(v)}">${l}</button>`;
-  return `${!first?`<div class="tabs" role="tablist">${[['quick','Entreno'],['menu','Menú'],['perfil','Mis datos']].map(([k,n])=>`<button role="tab" data-nt="${k}" aria-selected="${ntab===k}">${n}</button>`).join('')}</div>`:''}
+  return `${!first?`<div class="tabs" role="tablist">${[['hoy','Hoy'],['quick','Entreno'],['menu','Menú'],['perfil','Datos']].map(([k,n])=>`<button role="tab" data-nt="${k}" aria-selected="${ntab===k}">${n}</button>`).join('')}</div>`:''}
   <section class="card"><h3>${first?'Cuéntame sobre ti':'Mis datos'}</h3>${first?'<p style="margin:6px 0 0">Con esto calculo tu plan, te preparo menús sin tus alergias y te hago el seguimiento. Todo se queda en tu móvil.</p>':''}
   <form id="fN" autocomplete="off">
   <div class="lbl">Sexo</div><div class="chips">${ch('sex','f','Mujer')}${ch('sex','m','Hombre')}</div>
@@ -1450,6 +1458,75 @@ function shopList(){
   const fmt=(id,g)=>{const o=ING[id][5]||{};if(o.u){const n=Math.ceil(g/o.u);return `${n} ${n>1?o.un[1]:o.un[0]}`}if(o.ml)return `${(Math.ceil(g/250)*.25).toLocaleString('es-ES')} L de ${ING[id][0]}`;const v=g>=1000?(Math.ceil(g/100)/10).toLocaleString('es-ES')+' kg':Math.ceil(g/50)*50+' g';return `${v} de ${ING[id][0]}`};
   return Object.entries(tot).sort((a,b)=>ING[a[0]][0].localeCompare(ING[b[0]][0])).map(([id,g])=>fmt(id,g));
 }
+/* ---------- diario de hoy: nota, mejoras y agua ---------- */
+const nowT=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const waterTarget=()=>{const p=DB.nut.p,tr=(DB.act[today()]||{}).wod||(DB.act[today()]||{}).gym;return Math.round(((p.kg||70)*35+(tr?500:0))/250)*250};
+function dayScore(dd){
+  const E=(DB.nut.diary[dd]||[]).slice().sort((a,b)=>a.t.localeCompare(b.t)),A=E.map(e=>analyzeFood(e.x));
+  const fv=A.reduce((n,a)=>n+(a?a.foods.filter(f=>['fruta','plátano','ensalada','verdura','fruta seca'].includes(f)).length+(a.foods.includes('zumo')?.5:0):0),0);
+  const prot=A.filter(a=>a&&a.prot).length,meals=E.length;
+  const junkN=A.reduce((n,a)=>n+(a?a.foods.filter(f=>['fritos','pizza','hamburguesa','kebab','dulces','embutido','salsa o nata'].includes(f)).length:0),0),alc=A.some(a=>a&&a.alc);
+  const legPesc=A.some(a=>a&&(a.foods.includes('legumbre')||a.foods.includes('pescado')));
+  const wg=(DB.nut.water[dd]||0)*250,wt=waterTarget();
+  const sc={pro:Math.min(1,prot/3)*2.5,fv:Math.min(1,fv/5)*2.5,wat:Math.min(1,wg/wt)*2,qual:Math.max(0,2-.5*junkN-(alc?1:0)),reg:meals>=3&&meals<=6?1:meals===2?.5:meals>6?.6:meals===1?.2:0};
+  const tot=Math.round((sc.pro+sc.fv+sc.wat+sc.qual+sc.reg)*10)/10;
+  return {E,A,sc,tot,fv,prot,meals,junkN,alc,legPesc,wg,wt};
+}
+function dayAdvice(S,dd){
+  const p=DB.nut.p,isToday=dd===today(),h=new Date().getHours(),bad=[],good=[];
+  const protEx=p.diet==='vegan'?'legumbre, tofu o soja':p.diet==='veg'?'huevo, yogur, legumbre o tofu':'huevo, yogur, legumbre, pollo, pescado o tofu';
+  if(!S.meals){bad.push('Apunta lo que vas comiendo y te iré dando la nota del día.');return {bad,good}}
+  if(S.prot<3)bad.push(`Proteína en ${S.prot} ${S.prot===1?'comida':'comidas'}: intenta que haya en 3 o 4. En la próxima añade ${protEx}.`);else good.push(`Proteína en ${S.prot} comidas.`);
+  if(S.fv<5)bad.push(`Llevas ${String(S.fv).replace('.',',')} de 5 raciones de fruta y verdura. ${S.fv<2?'Añade una pieza de fruta en el próximo tentempié y verdura en la siguiente comida.':'Te faltan pocas: una fruta o una ensalada.'}`);else good.push('5 raciones o más de fruta y verdura.');
+  if(S.wg<S.wt)bad.push(`Agua: ${(S.wg/1000).toLocaleString('es-ES')} de ${(S.wt/1000).toLocaleString('es-ES')} L. ${isToday&&h>=18&&S.wg<S.wt*.6?'Ve bebiendo poco a poco hasta la cena.':'Ten una botella a mano.'}`);else good.push('Buen nivel de agua.');
+  if(S.junkN)bad.push(`Hoy hay ${S.junkN>1?'varios':'algún'} frito, dulce o procesado. Sin culpas: que la siguiente comida sea sencilla, con verdura y proteína.`);else if(S.meals>=2)good.push('Sin fritos ni ultraprocesados.');
+  if(S.alc)bad.push('El alcohol resta recuperación y sueño: acompáñalo de agua y no lo hagas costumbre los días de entreno.');
+  if(isToday&&h>=16&&S.meals<=2)bad.push('Has comido poco a lo largo del día. Con el entreno, comer con regularidad te ayuda a rendir y recuperar.');
+  if(S.meals>6)bad.push('Muchas tomas: si es picoteo, prueba a juntarlo en comidas y tentempiés con proteína.');
+  if(S.legPesc)good.push('Legumbre o pescado hoy: muy bien.');
+  const tr=(DB.act[dd]||{}).wod||(DB.act[dd]||{}).gym;
+  if(tr&&S.prot<3)bad.unshift('Hoy has entrenado: asegúrate de tomar proteína y carbohidrato en la comida de después.');
+  return {bad,good};
+}
+function hoyView(){
+  const dd=today(),S=dayScore(dd),adv=dayAdvice(S,dd),gl=DB.nut.water[dd]||0,n=Math.round(S.wt/250);
+  const lab=S.tot>=8.5?'¡Muy bien!':S.tot>=7?'Bien':S.tot>=5?'Mejorable':'Vamos a por ello';
+  const bar=(l,v,m,c)=>`<div class="mac"><span>${l}</span><span class="pbar"><i style="width:${Math.max(3,v/m*100)}%;background:${c}"></i></span><b>${(Math.round(v*10)/10).toLocaleString('es-ES')}/${m.toLocaleString('es-ES')}</b></div>`;
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=ymdD(d),s=(DB.nut.diary[k]||[]).length?dayScore(k).tot:null;days.push({k,s,l:'LMXJVSD'[(d.getDay()+6)%7]})}
+  const wk=days.filter(x=>x.s!=null),avg=wk.length?Math.round(wk.reduce((a,x)=>a+x.s,0)/wk.length*10)/10:null;
+  return `<section class="card"><div class="wodh"><h3>Hoy</h3>${S.meals?`<span class="fmt" style="background:#4d7c0f">${lab.toUpperCase()}</span>`:''}</div>
+  <div class="score"><b>${S.meals?S.tot.toLocaleString('es-ES'):'–'}</b><span>/10</span></div>
+  ${bar('Proteína',S.sc.pro,2.5,'#4d7c0f')}${bar('Fruta y verdura',S.sc.fv,2.5,'#16a34a')}${bar('Agua',S.sc.wat,2,'#0ea5e9')}${bar('Calidad',S.sc.qual,2,'#f59e0b')}${bar('Regularidad',S.sc.reg,1,'#a78bfa')}
+  <p class="mut" style="margin:6px 0 0">La nota se va completando a lo largo del día. No cuenta calorías: mira que comas variado, suficiente y bien.</p></section>
+  <section class="card"><div class="wodh"><h3 style="font-size:24px">💧 Agua</h3><span class="mut">${(gl*.25).toLocaleString('es-ES')} de ${(S.wt/1000).toLocaleString('es-ES')} L</span></div>
+  <div class="glasses">${Array.from({length:Math.max(n,gl)},(_,i)=>`<span class="${i<gl?'on':''}">💧</span>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><button class="ghost" data-nw="-1" aria-label="Quitar un vaso">−</button><button class="btn" data-nw="1" style="background:#0ea5e9">＋ Vaso</button><button class="btn" data-nw="2" style="background:#0369a1">＋ Botella 500 ml</button></div>
+  ${(DB.act[dd]||{}).wod||(DB.act[dd]||{}).gym?'<p class="mut" style="margin:8px 0 0">Hoy has entrenado: tu objetivo incluye medio litro más.</p>':''}</section>
+  <section class="card"><h3 style="font-size:24px">Apunta lo que comes</h3>
+  <form id="fD" style="display:grid;gap:8px;margin-top:8px"><div class="row"><input id="dt" type="time" value="${nowT()}" style="flex:0 0 150px"><textarea id="dx" rows="2" maxlength="200" placeholder="Ej: tostadas con tomate y café con leche" required style="flex:1 1 200px"></textarea></div><button class="btn" style="background:#4d7c0f;min-height:48px">＋ Añadir</button></form>
+  ${S.E.length?S.E.map((e,i)=>`<div class="hist"><span class="tx"><b>${esc(e.t)}</b> · ${esc(e.x)}${S.A[i]?`<br><span class="mut">${esc(S.A[i].foods.join(', '))}</span>`:'<br><span class="mut">No reconozco los alimentos</span>'}</span><button class="x" data-ddel="${e.at}" aria-label="Borrar">×</button></div>`).join(''):'<p class="mut">Aún no has apuntado nada hoy.</p>'}</section>
+  ${adv.bad.length?`<section class="card"><h3 style="font-size:24px">En qué mejorar</h3><ul class="tips">${adv.bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}
+  ${adv.good.length?`<section class="card"><h3 style="font-size:24px">Lo que haces bien</h3><ul class="tips good">${adv.good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}
+  ${wk.length>1?`<section class="card"><div class="wodh"><h3 style="font-size:22px">Últimos 7 días</h3><span class="mut">media ${avg.toLocaleString('es-ES')}</span></div><div class="wbars">${days.map(x=>`<div><i style="height:${x.s!=null?Math.max(6,x.s*10):0}%"></i><b>${x.s!=null?x.s.toLocaleString('es-ES'):''}</b><span>${x.l}</span></div>`).join('')}</div></section>`:''}`;
+}
+
+/* pautas de entreno para cada WOD */
+function wodTips(w){
+  const ms=w.items.map(x=>MV[x.id]),t=[];
+  if(w.fmt==='amrap')t.push('Empieza al 70–80 %: la primera ronda no debe ser la más rápida. Busca rondas parecidas.','Parte las series antes de llegar al fallo (por ejemplo, 15 → 8 + 7) y descansa poco y a menudo.','Cuenta las rondas con el botón «+1 ronda» del temporizador.','Último minuto: a tope.');
+  if(w.fmt==='fortime'&&w.scheme==='21-15-9')t.push('El 21 es el que más cuesta: pártelo desde el principio (por ejemplo, 12 + 9).','El 15 en dos bloques y el 9, si puedes, seguido.','Transiciones rápidas: ten el material preparado.');
+  else if(w.fmt==='fortime'&&w.scheme==='chipper')t.push('Avanza sin parar: series pequeñas y constantes, sin descansos largos.','Es largo: respira por la nariz en los ejercicios fáciles para recuperar.');
+  else if(w.fmt==='fortime')t.push('Ronda 1 controlada, sube el ritmo en la mitad y aprieta en la última.','Deja el material preparado para no perder tiempo en las transiciones.',`Si en ${Math.round(w.dur*.6)} min no vas por la mitad, escala para acabar dentro del límite.`);
+  if(w.fmt==='emom')t.push('Elige unas reps que te dejen 15–20 s de descanso cada minuto.','Si un minuto no llegas, baja las reps desde ese minuto: es mejor acabar el EMOM.','Respira y sacude brazos en el descanso.');
+  if(w.fmt==='tabata')t.push('Mismo ritmo en las 8 rondas: tu nota es la ronda más floja.','Cuenta las reps de cada ronda y apúntalas.','En los 10 s de descanso, ya en posición para la siguiente.');
+  if(ms.some(m=>m.c==='h'))t.push('Barra: un peso con el que puedas hacer las series con buena técnica. Si la técnica cae, baja peso.');
+  if(ms.some(m=>['du','t2b','c2b','bmu','hspu','pi','pull'].includes(m.id)))t.push('Gimnásticos: si fallas más de 2 reps seguidas, pasa al escalado (lo tienes al tocar cada ejercicio).');
+  if(ms.some(m=>m.c==='m'))t.push('Cardio: un ritmo que puedas mantener. No salgas a tope en el remo o la bici.');
+  if(w.lvl===1)t.push('Prioriza la técnica antes que la velocidad. Mejor parar y respirar que hacer reps feas.');
+  t.push('Bebe agua antes y a sorbos durante. Después, apunta tu resultado.');
+  return `<details><summary>Pautas para este WOD</summary><ul>${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="ghost sm" data-gonut="quick" style="margin-top:4px">🍽 Qué comer para este entreno</button></details>`;
+}
+
 /* consejos rápidos de entreno */
 const QG=[['perf','⚡ Rendir a tope'],['cut','🔥 Definir'],['gain','💪 Ganar músculo'],['rec','🛌 Recuperar bien']];
 /* opciones: [texto, alérgenos, tipo carne/pescado, no vegano] */
@@ -1476,6 +1553,7 @@ function quickView(){
   <div class="lbl">¿Qué vas a entrenar?</div><div class="chips">${QTYPE.map(([k,n])=>ch('type',k,n)).join('')}</div>
   <div class="lbl">Duración</div><div class="chips">${[45,60,90,120].map(d=>ch('dur',d,d<120?d+' min':'2 h o más')).join('')}</div>
   <div class="lbl">¿Qué has comido lo último?</div><div class="chips">${QLAST.map(([k,n])=>ch('last',k,n)).join('')}</div>
+  ${(DB.nut.diary[today()]||[]).length?`<button class="ghost sm" data-quse style="margin-top:8px">📝 Usar lo último que apunté en «Hoy»</button>`:''}
   <div class="lbl">O escríbelo con tus palabras (opcional)</div><textarea id="qtxt" rows="2" maxlength="200" placeholder="Ej: macarrones con pollo y ensalada, y de postre un yogur">${esc(q.txt||'')}</textarea>
   <p class="mut" style="margin:4px 0 0">Vale también lo que vas a cenar: pon la hora a la que lo comerás.</p>
   <div id="qlt" ${q.last==='none'?'hidden':''}><div class="lbl">¿A qué hora lo has comido o lo vas a comer?</div><input id="qlast" type="time" value="${esc(q.lt)}" style="max-width:180px"></div>
@@ -1737,8 +1815,11 @@ document.addEventListener('click',async ev=>{
   if(d.np){nd[d.np]=['wd','meals'].includes(d.np)?+d.v:d.v;$$(`[data-np="${d.np}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.v));if(d.np==='sex'){nd.age=$('#na').value;nd.h=$('#nh').value;nd.kg=$('#nk').value;render()}return}
   if(d.nalg){const i=nd.alg.indexOf(d.nalg);i>=0?nd.alg.splice(i,1):nd.alg.push(d.nalg);b.setAttribute('aria-pressed',i<0);return}
   if(d.ntog){nd[d.ntog]=nd[d.ntog]?0:1;b.setAttribute('aria-pressed',!!nd[d.ntog]);return}
-  if(d.ncancel!==undefined){nd=null;ntab='quick';render();return}
-  if(d.nw){const k=today();DB.nut.water[k]=Math.max(0,(DB.nut.water[k]||0)+(+d.nw));save();render();return}
+  if(d.ncancel!==undefined){nd=null;ntab='hoy';render();return}
+  if(d.nw){const k=today(),y=scrollY;DB.nut.water[k]=Math.max(0,(DB.nut.water[k]||0)+(+d.nw));save();render();scrollTo(0,y);if(+d.nw>0&&(DB.nut.water[k]*250)>=waterTarget()&&(DB.nut.water[k]-(+d.nw))*250<waterTarget())toast('💧 ¡Objetivo de agua conseguido!');return}
+  if(d.ddel){const k=today(),y=scrollY;DB.nut.diary[k]=(DB.nut.diary[k]||[]).filter(e=>String(e.at)!==d.ddel);save();render();scrollTo(0,y);return}
+  if(d.gonut){sec='nut';ntab=d.gonut;tab='wod';render();scrollTo(0,0);return}
+  if(d.quse!==undefined){const L=(DB.nut.diary[today()]||[]).slice().sort((a,b)=>b.t.localeCompare(a.t))[0];if(L){const q=DB.nut.q;q.txt=L.x;q.lt=L.t;if(q.last==='none')q.last='normal';save();render()}return}
   if(d.nmenu!==undefined){buildMenu();render();toast('🍽 Menú creado');return}
   if(d.nday!==undefined){nmday=+d.nday;render();return}
   if(d.nswap){const [di,mi]=d.nswap.split('|').map(Number),m=DB.nut.menu.days[di].meals[mi],used=new Set(DB.nut.menu.days.flatMap(x=>x.meals.map(y=>y.id))),ds=new Set(DB.nut.menu.days[di].meals.map(y=>y.id));m.id=pickDish(m,DB.nut.p,used,ds)||m.id;save();render();return}
@@ -1834,8 +1915,9 @@ document.addEventListener('submit',ev=>{
     DB.nut.p=nd;nd=null;
     if(first&&!DB.nut.w.length)DB.nut.w.push({d:today(),kg:DB.nut.p.kg,at:Date.now()});
     if(oldAlg!==JSON.stringify(DB.nut.p.alg)+DB.nut.p.diet+DB.nut.p.meals+DB.nut.p.tt)DB.nut.menu=null;
-    ntab='quick';save();render();scrollTo(0,0);toast(first?'🥗 ¡Listo!':'Datos guardados');return;
+    ntab='hoy';save();render();scrollTo(0,0);toast(first?'🥗 ¡Listo!':'Datos guardados');return;
   }
+  if(f.id==='fD'){const x=$('#dx').value.trim(),t=$('#dt').value||nowT();if(!x)return;const k=today();(DB.nut.diary[k]=DB.nut.diary[k]||[]).push({t,x,at:Date.now()});save();const y=scrollY;render();scrollTo(0,y);const a=analyzeFood(x);toast(a?'Apuntado: '+a.foods.slice(0,3).join(', '):'Apuntado');return}
   if(f.id==='fW'){
     const kg=parseFloat(String($('#wk').value).replace(',','.')),cin=parseFloat(String($('#wc').value).replace(',','.'))||0,dd=$('#wdt').value||today();
     if(!(kg>=35&&kg<=250)){toast('Pon un peso válido');return}
