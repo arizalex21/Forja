@@ -198,6 +198,14 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 .ghost.sm{min-height:36px;font-size:14px;padding:0 12px}
 .shop{list-style:none;padding:0;margin:10px 0}.shop li{padding:8px 0;border-bottom:1px solid var(--line)}.shop label{display:flex;gap:10px;align-items:center}.shop input{width:22px;min-height:22px;height:22px}
 .chart{width:100%;height:auto;margin-top:6px}.chart .gl{stroke:var(--line);stroke-dasharray:4 4}.chart .lb{font-size:10px;fill:var(--mut)}
+
+.tabs button{padding:0 4px}
+.tl{display:grid;gap:0}
+.tli{display:flex;gap:12px;position:relative;padding-bottom:14px}
+.tli:not(:last-child)::before{content:"";position:absolute;left:27px;top:28px;bottom:0;width:2px;background:var(--line)}
+.tlt{flex:none;width:56px;height:28px;border-radius:99px;background:#4d7c0f;color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.tlt:empty{background:var(--line)}
+.tlb{flex:1}.tlb b{display:block;font-size:17px;line-height:1.3}.tlb ul{margin:4px 0;padding-inline-start:18px}.tlb p{margin:2px 0 0}
 /* temporizador */
 .timer{position:fixed;inset:0;z-index:50;background:#120e0c;color:#fff;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .timer.on{display:flex}
@@ -247,7 +255,7 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 <div class="rest" id="rest" role="timer"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const VERSION='2026.12.17-4';
+const VERSION='2026.12.17-5';
 const APP_URL='https://arizalex21.github.io/forja/';
 /* c: h=halterofilia, g=gimnásticos, p=pesas (kettlebell, mancuernas, balón), m=cardio
    eq: barra, kb, db, dom (barra de dominadas o anillas), comba, remo, bici, cajon, balon (sin material = [])
@@ -1399,13 +1407,13 @@ function nutTips(p,r){
 function nutView(){
   const p=DB.nut.p;
   if(!p||ntab==='perfil')return profileForm(!p);
-  const tabs=`<div class="tabs" role="tablist">${[['plan','Plan'],['menu','Menú'],['seg','Progreso'],['perfil','Mis datos']].map(([k,n])=>`<button role="tab" data-nt="${k}" aria-selected="${ntab===k}">${n}</button>`).join('')}</div>`;
-  return tabs+(ntab==='menu'?menuView():ntab==='seg'?segView():planView());
+  const tabs=`<div class="tabs" role="tablist">${[['plan','Plan'],['quick','Entreno'],['menu','Menú'],['seg','Progreso'],['perfil','Datos']].map(([k,n])=>`<button role="tab" data-nt="${k}" aria-selected="${ntab===k}">${n}</button>`).join('')}</div>`;
+  return tabs+(ntab==='quick'?quickView():ntab==='menu'?menuView():ntab==='seg'?segView():planView());
 }
 function profileForm(first){
   const p=nd||(nd=JSON.parse(JSON.stringify(DB.nut.p||{age:'',sex:DB.prefs.sex==='f'?'f':DB.prefs.sex==='m'?'m':'',h:'',kg:'',goal:'keep',work:'sit',eat:'home',tt:'after',wd:DB.prefs.wd||4,meals:4,alg:[],diet:'omni',preg:0,med:0})));
   const ch=(k,v,l)=>`<button type="button" class="fc" data-np="${k}" data-v="${v}" aria-pressed="${String(p[k])===String(v)}">${l}</button>`;
-  return `${!first?`<div class="tabs" role="tablist">${[['plan','Plan'],['menu','Menú'],['seg','Progreso'],['perfil','Mis datos']].map(([k,n])=>`<button role="tab" data-nt="${k}" aria-selected="${ntab===k}">${n}</button>`).join('')}</div>`:''}
+  return `${!first?`<div class="tabs" role="tablist">${[['plan','Plan'],['quick','Entreno'],['menu','Menú'],['seg','Progreso'],['perfil','Datos']].map(([k,n])=>`<button role="tab" data-nt="${k}" aria-selected="${ntab===k}">${n}</button>`).join('')}</div>`:''}
   <section class="card"><h3>${first?'Cuéntame sobre ti':'Mis datos'}</h3>${first?'<p style="margin:6px 0 0">Con esto calculo tu plan, te preparo menús sin tus alergias y te hago el seguimiento. Todo se queda en tu móvil.</p>':''}
   <form id="fN" autocomplete="off">
   <div class="lbl">Sexo</div><div class="chips">${ch('sex','f','Mujer')}${ch('sex','m','Hombre')}</div>
@@ -1439,7 +1447,7 @@ function planView(){
   <div class="glasses">${Array.from({length:Math.round(r.water/250)},(_,i)=>`<span class="${i<wt?'on':''}">💧</span>`).join('')}</div>
   <div class="row" style="margin-top:8px"><button class="ghost" data-nw="-1">− Vaso</button><button class="btn" data-nw="1" style="background:#0ea5e9">＋ Vaso</button></div></section>
   <section class="card"><h3 style="font-size:24px">Tu día tipo</h3>${slotsFor(p,true).map(s=>`<div class="hist"><span class="tx"><b>${SLOTN[s.s]}</b>${s.pre?' <span class="tag">antes de entrenar</span>':s.post?' <span class="tag">después de entrenar</span>':''}</span><span class="mut">≈ ${Math.round(r.kcal*s.f/10)*10} kcal</span></div>`).join('')}
-  <button class="btn go" data-nt="menu" style="background:#4d7c0f">🍽 Ver mi menú</button></section>
+  <div class="row" style="margin-top:14px"><button class="btn" data-nt="quick" style="background:#4d7c0f;min-height:50px">⚡ ¿Qué como para entrenar?</button><button class="ghost" data-nt="menu">🍽 Mi menú</button></div></section>
   <section class="card"><h3 style="font-size:24px">Consejos para ti</h3><ul class="tips">${tips}</ul></section>
   <p class="mut" style="text-align:center;margin:12px 0 0">Guía orientativa para personas sanas. No sustituye a un dietista-nutricionista.</p>`;
 }
@@ -1486,6 +1494,69 @@ function segView(){
   ${bmiLow?`<div class="safe" style="margin-top:14px">Tu peso está por debajo del rango saludable. Si estás perdiendo peso sin buscarlo o te preocupa la comida, habla con tu médico.</div>`:''}
   ${W.length?`${st}<section class="card"><h3 style="font-size:22px">Evolución</h3>${chartSvg(W)||'<p class="mut">Con dos registros verás la gráfica.</p>'}${adv?`<p style="margin:8px 0 0">${esc(adv)}</p>`:''}
   <h4 class="h4">Registros</h4>${W.map(x=>`<div class="hist"><span class="tx"><b>${kg1(x.kg)} kg</b>${x.cin?` · ${kg1(x.cin)} cm de cintura`:''} <span class="mut">· ${fmtD(x.d)}</span></span><button class="x" data-ndelw="${x.at}" aria-label="Borrar">×</button></div>`).join('')}</section>`:''}`;
+}
+
+/* consejos rápidos de entreno */
+const QG=[['perf','⚡ Rendir a tope'],['cut','🔥 Definir'],['gain','💪 Ganar músculo'],['rec','🛌 Recuperar bien']];
+/* opciones: [texto, alérgenos, tipo carne/pescado, no vegano] */
+const QO={
+bk:[['Tostadas integrales con tomate y huevo o pavo',['gluten','huevo'],'',1],['Porridge de avena con fruta',['gluten']],['Yogur con fruta y avena',['lactosa','gluten'],'',1],['Tortitas de arroz con aguacate, tomate y fruta',[]],['Revuelto de tofu con tostada',['soja','gluten']]],
+quick:[['1 plátano maduro',[]],['2 tortitas de arroz con un poco de miel o mermelada',[],'',1],['Un puñado de dátiles o pasas',[]],['Un zumo natural pequeño',[]]],
+pre:[['Tostada integral con plátano o mermelada',['gluten']],['Yogur con un puñado de avena y fruta',['lactosa','gluten'],'',1],['Batido de bebida de soja con plátano',['soja']],['Tortitas de arroz con pavo y fruta',[],'carne'],['Bol pequeño de arroz con plátano y canela',[]],['Porridge pequeño de avena con bebida vegetal',['gluten']]],
+meal:[['Arroz o pasta con pollo y verduras',['gluten'],'carne'],['Patata o boniato con pescado blanco y ensalada',['pescado'],'pescado'],['Quinoa o arroz con tofu y verduras',['soja']],['Lentejas o garbanzos con arroz (ración moderada)',[]],['Tortilla con patata y pan',['huevo','gluten'],'',1]],
+post:[['Yogur griego o queso batido con fruta y avena',['lactosa','gluten'],'',1],['Batido de bebida de soja con plátano y cacao',['soja']],['Tortilla de 2–3 huevos con pan o patata',['huevo','gluten'],'',1],['Arroz con atún o pollo',['pescado'],'carne'],['Legumbre con arroz',[]],['Tofu salteado con arroz',['soja']],['Leche con cacao y un plátano',['lactosa'],'',1]],
+night:[['Yogur o queso batido',['lactosa'],'',1],['Un vaso de bebida de soja',['soja']],['Un puñado de frutos secos',['frutos secos']],['Hummus con palitos de verdura',['sesamo']]]
+};
+function qOpts(k,p,n){
+  const ok=QO[k].filter(([t,al,ty,nv])=>!al.some(a=>p.alg.includes(a))&&!((p.diet==='veg'||p.diet==='vegan')&&(ty==='carne'||ty==='pescado'))&&!(p.diet==='vegan'&&nv));
+  return (ok.length?ok:QO[k].filter(([t,al])=>!al.some(a=>p.alg.includes(a)))).slice(0,n||3).map(x=>x[0]);
+}
+const hm=s=>{const [h,m]=String(s||'18:00').split(':').map(Number);return (h||0)*60+(m||0)};
+const tstr=m=>{m=((m%1440)+1440)%1440;return `${pad(Math.floor(m/60))}:${pad(m%60)}`};
+function quickView(){
+  const p=DB.nut.p,q=DB.nut.q=DB.nut.q||{time:{early:'06:30',noon:'13:30',after:'18:30',night:'20:30'}[p.tt]||'18:00',dur:60,int:'tope',goals:[p.goal==='lose'?'cut':p.goal==='gain'?'gain':'perf']};
+  const ch=(k,v,l)=>`<button class="fc" data-qp="${k}" data-v="${v}" aria-pressed="${String(q[k])===String(v)}">${l}</button>`;
+  return `<section class="card"><h3>¿Qué como para entrenar?</h3><p class="mut" style="margin:4px 0 0">Dime a qué hora entrenas y qué buscas, y te digo qué comer antes, durante y después${p.alg.length?' (sin tus alergias)':''}.</p>
+  <div class="lbl">Hora del entreno</div><input id="qt" type="time" value="${esc(q.time)}" style="max-width:180px">
+  <div class="lbl">Duración</div><div class="chips">${[45,60,90,120].map(d=>ch('dur',d,d<120?d+' min':'2 h o más')).join('')}</div>
+  <div class="lbl">Intensidad</div><div class="chips">${ch('int','suave','Suave')}${ch('int','normal','Normal')}${ch('int','tope','A tope')}</div>
+  <div class="lbl">Qué buscas (puedes elegir varias)</div><div class="chips">${QG.map(([k,n])=>`<button class="fc" data-qg="${k}" aria-pressed="${q.goals.includes(k)}">${n}</button>`).join('')}</div>
+  <button class="btn go" data-qgo style="background:#4d7c0f">⚡ Dame el plan</button></section><div id="qout">${q.show?quickPlan():''}</div>`;
+}
+function quickPlan(){
+  const p=DB.nut.p,q=DB.nut.q,T=hm(q.time),G=q.goals.length?q.goals:['perf'],has=k=>G.includes(k),adult=p.age>=18&&!p.preg&&!p.med;
+  const early=T<9*60,night=T>=20*60,end=T+q.dur,hard=q.int==='tope',long=q.dur>=90;
+  const cho=Math.round(p.kg*(hard||has('perf')?1:.6)/5)*5,pro=Math.round(p.kg*.3/5)*5;
+  const rows=[];const row=(t,h,o,tip)=>rows.push({t,h,o,tip});
+  // compatibilidad
+  const comp=[];
+  if(has('perf')&&has('cut'))comp.push('<b>Rendir + definir sí es compatible:</b> el carbohidrato va alrededor del entreno, que es cuando lo usas. El recorte lo haces en el resto del día: menos grasa añadida, menos picoteo y cenas más ligeras los días sin entreno.');
+  if(has('cut')&&has('gain'))comp.push('<b>Definir + ganar músculo a la vez</b> es la «recomposición». Funciona sobre todo si llevas poco entrenando: come cerca de tu mantenimiento (sin gran déficit), proteína alta todos los días y entrena fuerza.');
+  if(has('perf')&&has('gain'))comp.push('<b>Rendir + ganar músculo</b> encajan perfecto: carbohidrato suficiente y proteína repartida en 4–5 tomas.');
+  if(has('rec')&&G.length>1)comp.push('<b>Recuperar bien</b> suma a cualquier objetivo: comida después del entreno, agua y dormir 7–9 h.');
+  const cov=new Set();if(has('perf')&&has('cut'))['perf','cut'].forEach(x=>cov.add(x));if(has('cut')&&has('gain'))['cut','gain'].forEach(x=>cov.add(x));if(has('perf')&&has('gain'))['perf','gain'].forEach(x=>cov.add(x));if(has('rec')&&G.length>1)cov.add('rec');
+  const ONE={perf:'<b>Rendir a tope:</b> llega con energía (carbohidrato antes), bebe durante y recarga después.',cut:'<b>Definir:</b> mantén la proteína alta y el carbohidrato alrededor del entreno; recorta en el resto del día, no antes de entrenar.',gain:'<b>Ganar músculo:</b> come algo de más cada día, proteína en cada comida y no te saltes la comida de después.',rec:'<b>Recuperar:</b> proteína y carbohidrato después, agua y sueño. Es donde se gana el progreso.'};
+  G.filter(g=>!cov.has(g)).forEach(g=>comp.unshift(ONE[g]));
+  if(early){
+    row(tstr(T-10*60),'La noche antes',[`Cena con carbohidrato: ${qOpts('meal',p,2).join(' · ').toLowerCase()}`],'A primera hora el depósito está más bajo: la cena de la víspera es parte de tu combustible.'+(has('cut')?' Si defines, recorta grasa en la cena, no el carbohidrato.':''));
+    row(tstr(T-40),'Al levantarte · 30–45 min antes',qOpts('quick',p,3),hard||has('perf')?`Algo rápido y ligero, unos ${Math.min(cho,40)} g de carbohidrato. Con un vaso de agua.`:'Si el entreno es suave y te sienta mejor, puedes ir en ayunas con agua. Para ir a tope, mejor comer algo.');
+    if(adult&&(hard||has('perf')))row(tstr(T-40),'Café (opcional)',['Un café solo o con leche 30–60 min antes'],'Mejora la sensación de energía. Si no lo tomas habitualmente, no lo estrenes el día de una prueba.');
+  }else{
+    const mt=T-210,bk=mt<11*60;
+    row(tstr(mt),(bk?'Desayuno':mt<16*60?'Comida':'Comida o merienda fuerte')+' · 3–4 h antes',qOpts(bk?'bk':'meal',p,3),'Plato normal con carbohidrato, proteína y verdura. Poca grasa y poca fibra si te pesa.');
+    row(tstr(T-75),'Tentempié · 60–90 min antes',qOpts('pre',p,3),`Unos ${cho} g de carbohidrato y poca grasa.${has('cut')&&hard?' Aunque definas, no te lo saltes si vas a tope: rendirás más y quemarás más.':''}`);
+    if(adult&&(hard||has('perf')))row(tstr(T-45),'Café (opcional)',[night||T>=17*60?'Mejor sin cafeína: entrenas tarde y te costaría dormir':'Un café 30–60 min antes'],T>=17*60?'La cafeína dura 5–6 horas en el cuerpo.':'Mejora la sensación de energía.');
+  }
+  row(tstr(T),'Durante el entreno',long||hard?['Agua: 150–250 ml cada 15–20 min',long?'Si pasa de 75–90 min: bebida isotónica o fruta (30–60 g de carbohidrato por hora)':'Si sudas mucho, una pizca de sal en el agua o bebida isotónica']:['Agua a sorbos según la sed'],'Llega bebido: 400–500 ml de agua en las 2 h antes.');
+  row(tstr(end+20),'Después · en la primera hora',qOpts('post',p,3),`Unos ${pro} g de proteína${has('cut')?' y algo de carbohidrato':` y ${cho} g de carbohidrato`}. ${has('rec')||hard?'Bebe hasta recuperar lo sudado.':''}`);
+  if(early)row(tstr(end+90),'Desayuno completo','Si no lo tomaste justo al acabar: tu desayuno habitual con proteína (huevos, yogur, pavo o tofu) y fruta.'.split('|'),'Es tu comida de recuperación.');
+  else if(!night)row(tstr(end+180),'Siguiente comida',['Comida o cena normal con proteína, carbohidrato y verdura'],has('cut')?'Aquí sí puedes reducir la ración de carbohidrato si estás definiendo.':'Mantén la proteína.');
+  if(night)row(tstr(end+30),'Cena (es tu comida de después)',qOpts('post',p,2).concat(['Algo de verdura cocinada']),'Que no sea muy pesada ni grasa para dormir bien, pero no te la saltes.'+(has('cut')?' Aunque definas, cenar después de entrenar no engorda: cuenta el total del día.':''));
+  if(has('gain')||has('rec'))row(early?'':tstr(night?end+150:23*60),'Antes de dormir (opcional)',qOpts('night',p,2),'Proteína lenta para recuperar por la noche.');
+  return `<section class="card"><h3 style="font-size:24px">Tu plan para las ${esc(q.time)}</h3>${comp.map(c=>`<p style="margin:8px 0 0">${c}</p>`).join('')}</section>
+  <section class="card"><div class="tl">${rows.map(r=>`<div class="tli"><span class="tlt">${r.t||''}</span><div class="tlb"><b>${esc(r.h)}</b><ul>${r.o.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>${r.tip?`<p class="mut">${esc(r.tip)}</p>`:''}</div></div>`).join('')}</div>
+  <button class="ghost" data-qshare style="width:100%;margin-top:10px">↗ Compartir este plan</button></section>
+  <p class="mut" style="text-align:center;margin:10px 0 0">Prueba cualquier cambio en entrenos normales antes de una competición.</p>`;
 }
 
 /* ---------- interfaz ---------- */
@@ -1549,6 +1620,10 @@ document.addEventListener('click',async ev=>{
   if(d.tdel){if(d.sure!=='1'){d.sure='1';b.textContent='¿?';return}DB.mtests=DB.mtests.filter(x=>String(x.at)!==d.tdel);save();render();return}
   if(d.tweak!==undefined){DB.mprefs.foc='weak';motab='ses';save();genMob();return}
   if(d.wt){wtab=d.wt;render();return}
+  if(d.qp){const q=DB.nut.q;q[d.qp]=d.qp==='dur'?+d.v:d.v;save();$$(`[data-qp="${d.qp}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.v));return}
+  if(d.qg){const q=DB.nut.q,i=q.goals.indexOf(d.qg);i>=0?q.goals.splice(i,1):q.goals.push(d.qg);save();b.setAttribute('aria-pressed',i<0);return}
+  if(d.qgo!==undefined){const q=DB.nut.q;q.time=$('#qt').value||q.time;if(!q.goals.length){toast('Elige qué buscas');return}q.show=1;save();$('#qout').innerHTML=quickPlan();setTimeout(()=>$('#qout').scrollIntoView({behavior:'smooth',block:'start'}),50);return}
+  if(d.qshare!==undefined){const txt=[...$$('.tli')].map(el=>el.innerText.replace(/\n+/g,'\n')).join('\n\n');shareText('⚡ Mi plan para entrenar a las '+DB.nut.q.time+' (Forja)\n\n'+txt);return}
   if(d.nt){if(d.nt==='perfil')nd=null;ntab=d.nt;render();scrollTo(0,0);return}
   if(d.np){nd[d.np]=['wd','meals'].includes(d.np)?+d.v:d.v;$$(`[data-np="${d.np}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===d.v));if(d.np==='sex'){nd.age=$('#na').value;nd.h=$('#nh').value;nd.kg=$('#nk').value;render()}return}
   if(d.nalg){const i=nd.alg.indexOf(d.nalg);i>=0?nd.alg.splice(i,1):nd.alg.push(d.nalg);b.setAttribute('aria-pressed',i<0);return}
