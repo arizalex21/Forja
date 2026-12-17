@@ -281,7 +281,7 @@ footer{max-width:720px;margin:30px auto 0;padding:0 16px;font-size:12px;color:va
 <div class="rest" id="rest" role="timer"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const VERSION='2026.12.17-13';
+const VERSION='2026.12.17-14';
 const APP_URL='https://arizalex21.github.io/Forja/';
 /* c: h=halterofilia, g=gimnásticos, p=pesas (kettlebell, mancuernas, balón), m=cardio
    eq: barra, kb, db, dom (barra de dominadas o anillas), comba, remo, bici, cajon, balon (sin material = [])
@@ -546,10 +546,22 @@ const MOB=[
 {id:'ballpec',n:'Pelota en el pectoral',z:['hombros'],s:45,lado:1,eq:['pelota'],c:'Pelota entre el pecho (cerca del hombro) y la pared. Muévete despacio y mueve el brazo arriba y abajo.'},
 {id:'rollquad',n:'Rodillo en cuádriceps',z:['piernas','cadera'],s:60,eq:['rodillo'],c:'Boca abajo con el rodillo bajo los muslos. Rueda despacio de la cadera a encima de la rodilla.'},
 {id:'rollcalf',n:'Rodillo en gemelos',z:['tobillos','piernas'],s:45,lado:1,eq:['rodillo'],c:'Gemelo sobre el rodillo y la otra pierna encima para más presión. Gira el pie a los lados.'},
-{id:'rolllat',n:'Rodillo en el dorsal',z:['hombros','espalda'],s:45,lado:1,eq:['rodillo'],c:'Tumbado de lado con el rodillo bajo la axila y el brazo estirado. Rueda despacio hacia la cintura.'}
+{id:'rolllat',n:'Rodillo en el dorsal',z:['hombros','espalda'],s:45,lado:1,eq:['rodillo'],c:'Tumbado de lado con el rodillo bajo la axila y el brazo estirado. Rueda despacio hacia la cintura.'},
+{id:'rollham',n:'Roller en isquios',z:['piernas'],s:60,eq:['rodillo'],c:'Sentado con el roller bajo los muslos por detrás. Rueda despacio de la rodilla al glúteo; cruza una pierna encima para más presión.'},
+{id:'rollglute',n:'Roller en glúteo',z:['cadera'],s:45,lado:1,eq:['rodillo'],c:'Sentado sobre el roller, cruza un tobillo sobre la rodilla contraria y inclínate hacia ese lado. Busca los puntos cargados.'},
+{id:'rolladd',n:'Roller en aductores',z:['cadera','piernas'],s:45,lado:1,eq:['rodillo'],c:'Boca abajo con una pierna abierta y doblada sobre el roller. Rueda despacio desde la rodilla hacia la ingle.'},
+{id:'rollit',n:'Roller en la cintilla (lateral del muslo)',z:['piernas'],s:45,lado:1,eq:['rodillo'],c:'De lado sobre el roller, apoya la otra pierna delante para regular la presión. Despacio: suele molestar.'},
+{id:'balltrap',n:'Pelota en el trapecio y la escápula',z:['hombros','espalda'],s:45,lado:1,eq:['pelota'],c:'Pelota entre la espalda alta y la pared, junto a la escápula. Muévete despacio y sube y baja el brazo.'},
+{id:'ballforearm',n:'Pelota en el antebrazo',z:['munecas'],s:30,lado:1,eq:['pelota'],c:'Antebrazo sobre la pelota en una mesa. Presiona con la otra mano y abre y cierra el puño.'},
+{id:'ballcalf',n:'Pelota en el gemelo',z:['tobillos','piernas'],s:45,lado:1,eq:['pelota'],c:'Sentado, gemelo sobre la pelota. Gira el pie a los lados y sube la cadera para más presión.'},
+{id:'bandham',n:'Isquios con goma tumbado',z:['piernas'],s:60,lado:1,eq:['goma'],c:'Tumbado boca arriba, goma en la planta del pie. Sube la pierna estirada y tira suave de la goma.'},
+{id:'bandpec',n:'Apertura de pecho con goma',z:['hombros'],s:45,eq:['goma'],c:'Goma agarrada con agarre ancho por detrás de la espalda. Abre el pecho llevando los brazos atrás sin arquear.'},
+{id:'bandwalk',n:'Paseo lateral con goma',z:['cadera'],s:30,din:1,eq:['goma'],c:'Mini goma encima de las rodillas o en los tobillos. Media sentadilla y pasos laterales sin juntar los pies.'},
+{id:'bandext',n:'Rotación externa de hombro con goma',z:['hombros'],s:30,lado:1,din:1,eq:['goma'],c:'Codo pegado al cuerpo a 90°. Gira el antebrazo hacia fuera contra la goma, despacio.'},
+{id:'bandthor',n:'Rotación del tronco con goma',z:['espalda'],s:30,lado:1,din:1,eq:['goma'],c:'Goma anclada a la altura del pecho. Brazos estirados, gira el tronco alejándote del anclaje sin mover la cadera.'}
 ];
 
-const MEQ=[['pica','Pica'],['goma','Goma'],['rodillo','Rodillo'],['pelota','Pelota de masaje'],['barra','Barra para colgarse'],['cajon','Cajón o banco']];
+const MEQ=[['rodillo','Roller (rodillo)'],['pelota','Pelota de masaje'],['goma','Gomas elásticas'],['pica','Pica o palo'],['barra','Barra para colgarse'],['cajon','Cajón o banco']];
 const MEQN=Object.fromEntries(MEQ);
 /* enfoques: z zonas, b ejercicios prioritarios */
 const MFOC=[
@@ -558,7 +570,7 @@ const MFOC=[
 {id:'ohs',n:'Overhead',z:['hombros','espalda','tobillos'],b:['pvcohs','disloc','latbench','puppy','wallslide','bandshoulder','roller','hang','rolllat']},
 {id:'rack',n:'Rack y cargadas',z:['hombros','munecas','espalda'],b:['latbench','roller','fingersback','palmrock','needle','rolllat','ballpec']},
 {id:'pino',n:'Pino y muñecas',z:['hombros','munecas'],b:['wristcirc','palmrock','fingersback','backhand','puppy','wallslide','latbench']},
-{id:'run',n:'Carrera',z:['cadera','tobillos','piernas'],b:['couch','calf','soleus','legswing','hamsfold','ballfoot','rollcalf','9090','rollquad']},
+{id:'run',n:'Carrera y bici',z:['cadera','tobillos','piernas'],b:['couch','calf','soleus','legswing','hamsfold','ballfoot','rollcalf','9090','rollquad','rollit','rollham','bandham']},
 {id:'back',n:'Espalda y postura',z:['espalda','cadera'],b:['catcow','openbook','needle','child','roller','couch','ballglute','pullapart']}
 ];
 /* test de movilidad: o = 4 respuestas de peor (0) a mejor (3) */
@@ -769,9 +781,9 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 
 const KEY='forja_v1';
-let DB={prefs:{dur:15,fmt:'auto',lvl:2,sex:'a',eq:['barra','kb','db','dom','comba','cajon','balon']},cur:null,rm:{},bench:{},log:[],custom:[],mprefs:{dur:10,mom:'antes',z:['cadera','hombros'],foc:'general',eq:['pica','goma','rodillo','barra','cajon']},mcur:null,gym:{},gs:{},gdone:{},act:{},mtests:[],week:null,nut:{p:null,menu:null,w:[],water:{}}};
+let DB={prefs:{dur:15,fmt:'auto',lvl:2,sex:'a',eq:['barra','kb','db','dom','comba','cajon','balon']},cur:null,rm:{},bench:{},log:[],custom:[],mprefs:{dur:10,mom:'antes',z:['cadera','hombros'],foc:'general',eq:['rodillo','pelota','goma','pica','barra','cajon']},mcur:null,gym:{},gs:{},gdone:{},act:{},mtests:[],week:null,nut:{p:null,menu:null,w:[],water:{}}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')DB=Object.assign(DB,s)}catch(e){}
-['gym','gs','gdone','act'].forEach(k=>{if(!DB[k])DB[k]={}});if(!Array.isArray(DB.mtests))DB.mtests=[];DB.bike=Object.assign({km:60,type:'ondulado',pace:'medio',time:'09:00',temp:'templado',last:'normal',lt:'07:00',txt:'',kit:{}},DB.bike||{});DB.nut=Object.assign({p:null,menu:null,w:[],water:{},diary:{}},DB.nut||{});if(!DB.nut.diary)DB.nut.diary={};DB.mprefs=Object.assign({dur:10,mom:'antes',z:['cadera','hombros'],foc:'general',eq:['pica','goma','rodillo','barra','cajon']},DB.mprefs||{});
+['gym','gs','gdone','act'].forEach(k=>{if(!DB[k])DB[k]={}});if(!Array.isArray(DB.mtests))DB.mtests=[];DB.bike=Object.assign({km:60,type:'ondulado',pace:'medio',time:'09:00',temp:'templado',last:'normal',lt:'07:00',txt:'',kit:{}},DB.bike||{});DB.nut=Object.assign({p:null,menu:null,w:[],water:{},diary:{}},DB.nut||{});if(!DB.nut.diary)DB.nut.diary={};DB.mprefs=Object.assign({dur:10,mom:'antes',z:['cadera','hombros'],foc:'general',eq:['rodillo','pelota','goma','pica','barra','cajon']},DB.mprefs||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('No se pudo guardar en el móvil')}};
 
 const EQ=[['barra','Barra'],['kb','Kettlebell'],['db','Mancuernas'],['dom','Barra de dominadas'],['comba','Comba'],['cajon','Cajón'],['balon','Balón'],['remo','Remo'],['bici','Bici']];
